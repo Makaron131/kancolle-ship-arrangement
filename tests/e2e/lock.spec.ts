@@ -168,6 +168,20 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(box(page, 2).locator('.lock-item-name')).toHaveText('长门')
   })
 
+  test('清空全部需要二次确认', async ({ page }) => {
+    await dragInto(page, '长门', 0)
+
+    await page.getByRole('button', { name: '清空全部' }).click()
+    await expect(page.locator('.confirm-text')).toContainText('确定清空 1 艘船的分配')
+    await page.getByRole('button', { name: '取消' }).click()
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
+
+    await page.getByRole('button', { name: '清空全部' }).click()
+    await page.getByRole('button', { name: '确认清空' }).click()
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '清空全部' })).toBeVisible()
+  })
+
   test('localStorage 里的失效记录被丢弃并提示', async ({ page }) => {
     await page.addInitScript((k) => {
       localStorage.setItem(

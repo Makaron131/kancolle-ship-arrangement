@@ -49,6 +49,12 @@ const built = computed(() =>
 
 const treeRef = ref<InstanceType<typeof ShipTree> | null>(null)
 const allExpanded = ref(false)
+const confirming = ref(false)
+
+function doClearAll() {
+  store.clearAll()
+  confirming.value = false
+}
 const headerRef = ref<HTMLElement | null>(null)
 const barRef = ref<HTMLElement | null>(null)
 
@@ -107,8 +113,15 @@ const composites = computed(() =>
   </header>
 
   <div ref="barRef" class="bar">
-    <button class="btn" @click="store.clearAll()">清空全部</button>
     <span class="count">列表 {{ built.matched }} / {{ cards.length }} 艘</span>
+    <template v-if="!confirming">
+      <button class="btn" @click="confirming = true">清空全部</button>
+    </template>
+    <template v-else>
+      <span class="confirm-text">确定清空 {{ store.assignedCount.value }} 艘船的分配？</span>
+      <button class="btn danger" @click="doClearAll">确认清空</button>
+      <button class="btn" @click="confirming = false">取消</button>
+    </template>
   </div>
 
   <main class="lock-layout">

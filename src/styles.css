@@ -226,6 +226,14 @@ main {
   cursor: pointer;
   color: inherit;
 }
+.btn.danger {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.confirm-text {
+  font-size: 13px;
+  color: var(--warn);
+}
 .btn:hover {
   border-color: var(--ac);
   color: var(--ac);
@@ -246,7 +254,7 @@ main {
   grid-template-columns: minmax(300px, 380px) 1fr;
   gap: 16px;
   align-items: start;
-  /* 去掉底部留白：右列比面板矮时页面不产生滚动，面板不被顶上去 */
+  /* 底部留白 24px（E7 不贴浏览器底）；面板高度里同步减掉，避免多出滚动 */
   padding-bottom: 0;
 }
 .lock-list {
@@ -258,7 +266,8 @@ main {
   background: #fff;
   border: 1px solid var(--bd);
   border-radius: 8px;
-  height: calc(100dvh - var(--top-h) - 16px);
+  /* 16=上内边距+top 偏移，24=右列底部留白；再抬高半行，让末尾类别露出半行提示可滚动 */
+  height: calc(100dvh - var(--top-h) - 26px);
   overflow: hidden;
 }
 .lock-list-head {
@@ -378,6 +387,10 @@ main {
   color: var(--mut);
   font-size: 12px;
   padding-left: 8px;
+}
+.lock-boards {
+  /* E7 不贴浏览器底 */
+  padding-bottom: 24px;
 }
 .lock-board {
   display: flex;
