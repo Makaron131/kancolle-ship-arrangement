@@ -1,5 +1,6 @@
 // 活动数据：2015 夏起逐个从 wiki 解析，落在 src/data/events/*.json
 import summer2015 from './events/2015summer.json'
+import winter2016 from './events/2016winter.json'
 
 export interface EventMap {
   /** 活动内唯一，如 'E-1' */
@@ -16,8 +17,14 @@ export interface EventMap {
   combined?: boolean
   /** 推荐编成文字 */
   fleet?: string
+  /** 配装要点等补充说明 */
+  fleetNote?: string
   /** 带路备注 */
   route?: string
+  /** 是否需要反潜（Boss 是潜艇 / 流程要求对潜装备） */
+  asw?: boolean
+  /** 反潜判定的依据 */
+  aswNote?: string
   lock: { kind: 'lock'; tag: string } | { kind: 'free' } | { kind: 'exclude'; tags: string[] }
 }
 
@@ -46,7 +53,11 @@ const autumn2015: LockEvent = {
   ],
 }
 
-export const lockEvents: LockEvent[] = [summer2015 as LockEvent, autumn2015]
+export const lockEvents: LockEvent[] = [
+  summer2015 as LockEvent,
+  autumn2015,
+  winter2016 as LockEvent,
+]
 
 export function findEvent(id: string): LockEvent {
   return lockEvents.find((e) => e.id === id) ?? lockEvents[0]

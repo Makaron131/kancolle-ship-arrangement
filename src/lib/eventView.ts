@@ -36,7 +36,10 @@ export interface MapRow {
   name: string
   opName: string
   fleet: string
+  fleetNote: string
   route: string
+  /** '是' / '否' / '' */
+  aswText: string
   /** '联合舰队' / '单舰队' / '' */
   combinedText: string
   difficulty: string
@@ -99,7 +102,9 @@ export function mapRowsOf(event: LockEvent): MapRow[] {
     name: m.name ?? '',
     opName: m.opName ?? '',
     fleet: m.fleet ?? '',
+    fleetNote: m.fleetNote ?? '',
     route: m.route ?? '',
+    aswText: m.asw === true ? '是' : m.asw === false ? '否' : '',
     combinedText: combinedTextOf(m),
     difficulty: m.difficulty ? '☆x' + m.difficulty : '',
     lockText: lockTextOf(m),

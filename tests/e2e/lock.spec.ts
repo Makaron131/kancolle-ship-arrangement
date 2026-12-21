@@ -193,8 +193,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.getByRole('button', { name: '清空全部' })).toBeVisible()
   })
 
-  test('关卡一览表列出推荐编成与锁船情况', async ({ page }) => {
-    await page.getByRole('button', { name: '关卡一览' }).click()
+  test('关卡一览默认展开，列出推荐编成与锁船情况', async ({ page }) => {
     await expect(page.locator('.map-table tbody tr')).toHaveCount(7)
     await expect(page.locator('.map-table tbody tr').first()).toContainText('E1')
     await expect(page.locator('.map-table tbody tr').first()).toContainText('初动作战')
@@ -203,6 +202,8 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.map-table tbody tr').last()).toContainText('禁用 西部方面')
     await page.getByRole('button', { name: '收起关卡一览' }).click()
     await expect(page.locator('.map-table')).toHaveCount(0)
+    await page.getByRole('button', { name: '关卡一览' }).click()
+    await expect(page.locator('.map-table tbody tr')).toHaveCount(7)
   })
 
   test('切换活动：框数与自由关跟着变，分配各自独立', async ({ page }) => {
@@ -223,6 +224,18 @@ test.describe('锁船规划页（生产构建）', () => {
     await page.getByLabel('选择活动').selectOption('2015summer')
     await expect(page.locator('.lock-box')).toHaveCount(4)
     await expect(page.locator('.lock-item-name')).toHaveText('长门')
+  })
+
+  test('无锁船活动：显示「本活动没有锁船机制」提示，关卡表有反潜列', async ({ page }) => {
+    await page.getByLabel('选择活动').selectOption('2016winter')
+    await expect(page.locator('.lock-box')).toHaveCount(0)
+    await expect(page.locator('.lock-boards')).toContainText('本活动没有锁船机制')
+
+    await expect(page.locator('.map-table tbody tr')).toHaveCount(3)
+    await expect(page.locator('.map-table thead')).toContainText('反潜')
+    const rows = page.locator('.map-table tbody tr')
+    await expect(rows.nth(0)).toContainText('是')
+    await expect(rows.nth(2)).toContainText('运输桶')
   })
 
   test('localStorage 里的失效记录被丢弃并提示', async ({ page }) => {

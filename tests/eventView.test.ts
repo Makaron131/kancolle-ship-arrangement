@@ -56,6 +56,31 @@ describe('excludesOf / freesOf', () => {
   })
 })
 
+describe('2016 冬（礼号作战）', () => {
+  const winter = findEvent('2016winter')
+
+  it('无锁船：没有贴条框，3 关都是自由关', () => {
+    expect(boxesOf(winter)).toEqual([])
+    expect(excludesOf(winter)).toEqual([])
+    expect(freesOf(winter).map((f) => f.label)).toEqual(['E1', 'E2', 'E3'])
+  })
+
+  it('反潜标记与依据', () => {
+    const rows = mapRowsOf(winter)
+    expect(rows.map((r) => r.aswText)).toEqual(['是', '否', '是'])
+    expect(winter.maps[0].aswNote).toContain('潜水舰')
+  })
+
+  it('编成 / 配装要点 / 联合舰队', () => {
+    const rows = mapRowsOf(winter)
+    expect(rows[0].fleet).toBe('1BBV + 1CVL + CL/DD')
+    expect(rows[1].fleet).toBe('3DD 1CL 2CA')
+    expect(rows[2].fleet).toContain('2CAV + 4DD')
+    expect(rows[2].fleetNote).toContain('运输桶')
+    expect(rows.map((r) => r.combinedText)).toEqual(['单舰队', '单舰队', '联合舰队'])
+  })
+})
+
 describe('mapRowsOf', () => {
   it('锁船文案', () => {
     expect(mapRowsOf(summer).map((r) => r.lockText)).toEqual([

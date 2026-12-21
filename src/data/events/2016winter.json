@@ -1,0 +1,49 @@
+{
+  "id": "2016winter",
+  "time": "2016冬",
+  "name": "出击！礼号作战",
+  "start": "2016-02-10",
+  "end": "2016-02-29",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "カンパン湾",
+      "opName": "“礼号作战”准备！",
+      "difficulty": 6,
+      "combined": false,
+      "fleet": "1BBV + 1CVL + CL/DD",
+      "asw": true,
+      "aswNote": "Boss 为潜水舰（先遣哨戒潜水艦隊 旗艦艦隊）",
+      "lock": {
+        "kind": "free"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "出击 礼号作战",
+      "opName": "出击 礼号作战",
+      "difficulty": 6,
+      "combined": false,
+      "fleet": "3DD 1CL 2CA",
+      "asw": false,
+      "lock": {
+        "kind": "free"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "捷四号作战",
+      "combined": true,
+      "fleet": "P1 运输护卫部队：主队 2CAV + 4DD ／ 护卫队 1CL + 2CA + 3DD（S点敌制空最高 23、空优 35）；P2 水上打击部队：主队 2BB + 2CA + 2CVL ／ 护卫队 1CL + 2CA + 3DD（T点敌制空最高 129、空优 194）",
+      "fleetNote": "运输阶段带运输桶/大发；护卫兼顾夜战与反潜；战力阶段战舰配穿甲弹、侦察机，护卫保留雷击收尾；配装预留途中损耗",
+      "asw": true,
+      "aswNote": "P1 运输阶段主要与潜水艇战斗，需对潜装备",
+      "lock": {
+        "kind": "free"
+      }
+    }
+  ]
+}

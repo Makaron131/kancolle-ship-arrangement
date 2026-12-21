@@ -524,6 +524,13 @@ main {
   font-size: 12px;
   padding: 14px 0;
 }
+.map-note {
+  color: var(--mut);
+  font-size: 11px;
+  margin-top: 2px;
+  max-width: 420px;
+  white-space: normal;
+}
 .lock-hints {
   display: flex;
   flex-wrap: wrap;

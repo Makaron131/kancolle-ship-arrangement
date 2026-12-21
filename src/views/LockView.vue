@@ -64,7 +64,10 @@ const seriesOptions = toOptions('全部系别', [
 const classOptions = toOptions('全部型号', [
   ...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.name))),
 ])
-const eventOptions = lockEvents.map((e) => ({ value: e.id, label: e.name }))
+const eventOptions = lockEvents.map((e) => ({
+  value: e.id,
+  label: e.time ? `${e.time} ${e.name}` : e.name,
+}))
 
 const filtering = computed(() => !!query.value.trim() || !!series.value || !!cls.value)
 const built = computed(() =>
@@ -79,7 +82,7 @@ const treeRef = ref<InstanceType<typeof ShipTree> | null>(null)
 const listBodyRef = ref<HTMLElement | null>(null)
 const allExpanded = ref(false)
 const confirming = ref(false)
-const showMaps = ref(false)
+const showMaps = ref(true)
 
 function doClearAll() {
   store.clearAll()
@@ -173,6 +176,7 @@ onUnmounted(() => {
         <th>关卡名</th>
         <th>推荐编成</th>
         <th>带路</th>
+        <th>反潜</th>
         <th>编成</th>
         <th>锁船</th>
         <th>难度</th>
@@ -182,8 +186,12 @@ onUnmounted(() => {
       <tr v-for="m in mapRows" :key="m.label">
         <td>{{ m.label }}</td>
         <td>{{ m.name || '—' }}</td>
-        <td>{{ m.fleet || '—' }}</td>
+        <td>
+          {{ m.fleet || '—' }}
+          <div v-if="m.fleetNote" class="map-note">{{ m.fleetNote }}</div>
+        </td>
         <td>{{ m.route || '—' }}</td>
+        <td>{{ m.aswText || '—' }}</td>
         <td>{{ m.combinedText || '—' }}</td>
         <td>{{ m.lockText }}</td>
         <td>{{ m.difficulty || '—' }}</td>
@@ -268,6 +276,12 @@ onUnmounted(() => {
         />
       </div>
 
+      <div v-if="!boxes.length" class="lock-composite">
+        <div class="lock-body">
+          <div class="lock-note">本活动没有锁船机制：所有船都可以出击任意关卡。</div>
+        </div>
+      </div>
+
       <div v-for="c in composites" :key="c.label" class="lock-composite">
         <div class="lock-side">
           <span class="lock-label">{{ c.label }}</span>
@@ -283,7 +297,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div v-for="f in frees" :key="f.label" class="lock-composite">
+      <div v-for="f in boxes.length ? frees : []" :key="f.label" class="lock-composite">
         <div class="lock-side">
           <span class="lock-label">{{ f.label }}</span>
           <span class="lock-maps">{{ f.maps.join(' · ') }}</span>

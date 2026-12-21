@@ -9,3 +9,4 @@ playwright-report/
 blob-report/
 .DS_Store
 AGENTS.md
+.tmp-img/
