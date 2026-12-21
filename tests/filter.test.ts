@@ -9,6 +9,7 @@ function form(p: Partial<Form> = {}): Form {
     no: '001',
     name: '长门',
     category: '战舰(BB)',
+    rawCategory: '战舰(BB)',
     series: '日系',
     class: '长门型',
     wikiPage: '长门',

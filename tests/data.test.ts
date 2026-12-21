@@ -14,10 +14,25 @@ describe('data.json', () => {
   })
 
   it('规模没有意外缩水', () => {
-    expect(json.stats.categories).toBe(23)
+    expect(json.stats.categories).toBe(22)
     expect(json.stats.classes).toBeGreaterThanOrEqual(130)
     expect(json.stats.cards).toBeGreaterThanOrEqual(330)
     expect(json.stats.forms).toBeGreaterThanOrEqual(850)
+  })
+
+  it('巡洋战舰(BC) 已并入 战舰(BB)', () => {
+    expect(json.categories.map((c) => c.name)).not.toContain('巡洋战舰(BC)')
+    const bb = json.categories.find((c) => c.name === '战舰(BB)')!
+    expect(bb.classes.map((k) => k.name)).toContain('金刚型')
+    expect(bb.classes).toHaveLength(18)
+    const merged = forms.filter((f) => f.rawCategory === '巡洋战舰(BC)')
+    expect(merged).toHaveLength(48)
+    expect(merged.every((f) => f.category === '战舰(BB)')).toBe(true)
+    // 航空战舰不受影响
+    expect(forms.filter((f) => f.category === '航空战舰(BBV)')).toHaveLength(11)
+    // 海防战舰、海雾舰队也不受影响
+    expect(forms.filter((f) => f.category === '海防战舰(CD)')).toHaveLength(6)
+    expect(forms.filter((f) => f.category === '海雾舰队')).toHaveLength(3)
   })
 
   it('stats 与实际数组一致', () => {

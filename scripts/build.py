@@ -34,6 +34,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", "cache")
 IMG_DIR = os.path.join(ROOT, "public", "img")
 
+# 类别合并：wiki 按历史舰种把金刚型等放在「巡洋战舰(BC)」，玩家口径里它们都是战舰(BB)。
+# 海防战舰(CD)、海雾舰队不在合并范围内。
+CATEGORY_MERGE = {"巡洋战舰(BC)": "战舰(BB)"}
+
 # 同型但两处写法不同，需人工对齐（键为导航模板写法，值为类别页写法）
 SERIES_ALIAS = {
     "北卡罗莱纳级": "北卡罗来纳级",
@@ -198,7 +202,7 @@ def banner_name(fid):
     return "KanMusu%sHDBanner.png" % fid
 
 
-def build(offline=False, images=True, check=False):
+def build(offline=False, images=True, check=False, allow_shrink=False):
     wt = fetch_json({"action": "parse", "page": PAGE, "prop": "wikitext"},
                     "leibie_wikitext.json", offline)["parse"]["wikitext"]
     nav_html = fetch_json({"action": "parse", "page": NAV, "prop": "text"},
@@ -206,6 +210,12 @@ def build(offline=False, images=True, check=False):
 
     cats = parse_categories(wt)
     entries, warns = parse_entries(wt)
+
+    # 类别合并（保留 rawCategory 便于回溯 wiki 原分类）
+    for e in entries:
+        e["rawCategory"] = e["category"]
+        e["category"] = CATEGORY_MERGE.get(e["category"], e["category"])
+    cats = [c for c in cats if c["name"] not in CATEGORY_MERGE]
     class_names = list(dict.fromkeys(e["class"] for e in entries if e["class"]))
     series_of, unclassified, conflicts = parse_series(nav_html, class_names)
 
@@ -233,6 +243,7 @@ def build(offline=False, images=True, check=False):
                 "no": id_no(f["id"]),
                 "name": f["name"],
                 "category": f["category"],
+                "rawCategory": f["rawCategory"],
                 "series": f["series"],
                 "class": f["class"],
                 "wikiPage": f["wikiPage"],
@@ -287,7 +298,7 @@ def build(offline=False, images=True, check=False):
         errors.append("navbox 未识别单元格 %d 个: %s" % (len(unclassified), unclassified[:10]))
     if conflicts:
         errors.append("系别冲突: %s" % conflicts[:10])
-    if prev:
+    if prev and not allow_shrink:
         for k in ("categories", "classes", "forms", "cards"):
             if data["stats"][k] < prev.get(k, 0):
                 errors.append("%s 数量减少: %s -> %s（解析回归？）" % (k, prev.get(k), data["stats"][k]))
@@ -452,8 +463,9 @@ def main():
     ap.add_argument("--offline", action="store_true", help="使用 scripts/cache 缓存，不联网")
     ap.add_argument("--no-images", action="store_true", help="不下载头像（只映射本地已有的）")
     ap.add_argument("--check", action="store_true", help="只校验，并与已提交的 data.json 比对")
+    ap.add_argument("--allow-shrink", action="store_true", help="允许数量变少（做类别合并这类有意改动时用）")
     a = ap.parse_args()
-    build(offline=a.offline, images=not a.no_images, check=a.check)
+    build(offline=a.offline, images=not a.no_images, check=a.check, allow_shrink=a.allow_shrink)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,10 @@ export interface Form {
   no: string
   /** 中文名（wiki 页面显示名） */
   name: string
-  /** 一级类别，如 正规空母(CV) */
+  /** 一级类别，如 正规空母(CV)；BC 已并入 BB */
   category: string
+  /** wiki 上的原始类别（如 巡洋战舰(BC)），改名次时便于回溯 */
+  rawCategory: string
   /** 二级系别，如 日系 */
   series: string
   /** 三级型号，如 赤城型 */

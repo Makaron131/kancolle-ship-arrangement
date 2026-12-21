@@ -27,17 +27,17 @@ test.describe('图鉴验证页', () => {
     await page.goto('/')
     await page.getByRole('button', { name: '类别树' }).click()
 
-    await expect(page.locator('.tree details')).toHaveCount(23)
+    await expect(page.locator('.tree details')).toHaveCount(22)
     const first = page.locator('.tree details').first()
-    await expect(first.locator('summary')).toContainText('战舰(BB)（31）')
+    await expect(first.locator('summary')).toContainText('战舰(BB)（79）')
     await first.locator('summary').click()
-    await expect(first.locator('.series')).toHaveCount(4)
-    await expect(first.locator('.ship')).toHaveCount(31)
+    await expect(first.locator('.series')).toHaveCount(7)
+    await expect(first.locator('.ship')).toHaveCount(79)
   })
 
   test('类别筛选走 URL 参数', async ({ page }) => {
     await page.goto('/?category=' + encodeURIComponent('战舰(BB)'))
-    await expect(page.locator('.count')).toContainText('匹配 16 张卡 / 31 个形态')
-    await expect(page.locator('.card')).toHaveCount(16)
+    await expect(page.locator('.count')).toContainText('匹配 32 张卡 / 79 个形态')
+    await expect(page.locator('.card')).toHaveCount(32)
   })
 })

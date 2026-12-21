@@ -2,7 +2,7 @@
 
 从[舰娘百科 · 舰娘类别](https://zh.kcwiki.cn/wiki/%E8%88%B0%E5%A8%98%E7%B1%BB%E5%88%AB)提取的三层分类数据（类别 / 系别 / 型号）+ 每个图鉴形态，配一个 Vue 3 单页做手工核对。
 
-规模：23 类别 · 140 型号 · 337 张卡 · 877 个形态 · 874 张 160×40 头像。
+规模：22 类别 · 140 型号 · 337 张卡 · 877 个形态 · 874 张 160×40 头像（`巡洋战舰(BC)` 已按玩家口径并入 `战舰(BB)`）。
 
 ## 页面怎么用
 
@@ -38,6 +38,7 @@ pnpm lint           # ESLint
 
 python3 scripts/build.py            # 重新抓数据 + 补齐缺失头像
 python3 scripts/build.py --no-images  # 只刷数据，不动图片
+python3 scripts/build.py --offline --no-images --allow-shrink  # 有意让数量变少（如类别合并）时
 python3 scripts/build.py --offline    # 用 scripts/cache 的 wiki 快照离线复算
 python3 scripts/build.py --offline --no-images --check   # 只校验并与已提交的 data.json 比对
 ```
@@ -105,6 +106,7 @@ tests/e2e/               Playwright：catalog.spec.ts、lock.spec.ts
 
 - 类别、型号、船：`舰娘类别` 页 wikitext，按 `==标题==` 切块、表格「图行 + 名字行」同列对齐取 id 与名。
 - 系别：只存在于 `Template:舰娘导航`，从它渲染 HTML 的 navbox 层级（类别组 → 系 → 型）读。
+- **类别合并**：wiki 按历史舰种把金刚型等放在「巡洋战舰(BC)」，玩家口径里都是战舰(BB)，所以生成时按 `CATEGORY_MERGE` 把 BC 并入 BB（形态的 `rawCategory` 保留原值）；`海防战舰(CD)`、`海雾舰队` 不参与合并。改这类结构时用 `python3 scripts/build.py --allow-shrink` 重新生成（会放行"数量变少"的校验）。
 - 两边型号写法有 5 处不同，用归一化 + `SERIES_ALIAS` 对齐；`苍蓝` 是海雾舰队的系别，不是型号。
 - `build.py` 每次跑完做契约校验（字段齐全、id 唯一、型号必须属于对应类别、图片文件存在、数量不得比上次少），不过就退出码 1。
 
