@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-const STORAGE_KEY = 'kc.lock.2015summer.v1'
+const STORAGE_KEY = 'kc.lock.2015summer.v2'
 const leaf = (page: Page, ship: string) => page.locator('.tnode.ship', { hasText: ship }).first()
 const box = (page: Page, i: number) => page.locator('.lock-box').nth(i)
 
@@ -32,7 +32,13 @@ test.describe('锁船规划页（生产构建）', () => {
   })
 
   test('四个贴条框 + 默认全部折叠', async ({ page }) => {
-    await expect(page.locator('.lock-label')).toHaveText(['①', '②', '③', '④', 'E7'])
+    await expect(page.locator('.lock-label')).toHaveText([
+      '初动作战',
+      '机动部队',
+      '挺身部队',
+      '西部方面',
+      'E7',
+    ])
     await expect(page.locator('.lock-box .lock-maps')).toHaveText([
       'E1 · E2',
       'E3 · E6',
@@ -100,7 +106,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.tnode.cat')).toHaveCount(22)
   })
 
-  test('把「长门」拖进 ① 框：计数、置灰、写 localStorage', async ({ page }) => {
+  test('把「长门」拖进「初动作战」框：计数、置灰、写 localStorage', async ({ page }) => {
     await dragInto(page, '长门', 0)
 
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
@@ -109,7 +115,12 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.lock-composite .chip')).toHaveText(['长门'])
 
     const saved = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)
-    expect(JSON.parse(saved!)).toEqual({ a: [{ card: '长门', form: '001' }], b: [], c: [], d: [] })
+    expect(JSON.parse(saved!)).toEqual({
+      初动作战: [{ card: '长门', form: '001' }],
+      机动部队: [],
+      挺身部队: [],
+      西部方面: [],
+    })
 
     // 列表里已贴条的船置灰、标出所在框
     await page.getByLabel('搜索舰船').fill('长门')
@@ -133,7 +144,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await dragInto(page, '俾斯麦', 3) // ④
 
     const e7 = page.locator('.lock-composite')
-    await expect(e7).toContainText('− ④ 的船')
+    await expect(e7).toContainText('− 西部方面 的船')
     await expect(e7.locator('.chip')).toHaveText(['长门', '赤城'])
     await expect(e7.locator('.chip', { hasText: '俾斯麦' })).toHaveCount(0)
   })
@@ -186,8 +197,10 @@ test.describe('锁船规划页（生产构建）', () => {
     await page.getByRole('button', { name: '关卡一览' }).click()
     await expect(page.locator('.map-table tbody tr')).toHaveCount(7)
     await expect(page.locator('.map-table tbody tr').first()).toContainText('E1')
-    await expect(page.locator('.map-table tbody tr').first()).toContainText('①')
-    await expect(page.locator('.map-table tbody tr').last()).toContainText('禁用 ④')
+    await expect(page.locator('.map-table tbody tr').first()).toContainText('初动作战')
+    await expect(page.locator('.map-table tbody tr').first()).toContainText('1CL 2DD 2BB 1CVL')
+    await expect(page.locator('.map-table tbody tr').first()).toContainText('菊月')
+    await expect(page.locator('.map-table tbody tr').last()).toContainText('禁用 西部方面')
     await page.getByRole('button', { name: '收起关卡一览' }).click()
     await expect(page.locator('.map-table')).toHaveCount(0)
   })
@@ -217,13 +230,13 @@ test.describe('锁船规划页（生产构建）', () => {
       localStorage.setItem(
         k,
         JSON.stringify({
-          a: [
+          初动作战: [
             { card: '赤城', form: '006' },
             { card: '不存在的船', form: '999' },
           ],
-          b: [{ card: '赤城', form: '006' }],
-          c: [],
-          d: [],
+          机动部队: [{ card: '赤城', form: '006' }],
+          挺身部队: [],
+          西部方面: [],
         }),
       )
     }, STORAGE_KEY)

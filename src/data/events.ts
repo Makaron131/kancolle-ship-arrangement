@@ -1,70 +1,52 @@
-// 活动数据：目前手写，后续可由 build.py 从 wiki 抓取生成
-export interface LockTag {
-  id: string
-  /** 展示名，如 '①' 或贴条原名 */
-  name: string
-}
+// 活动数据：2015 夏起逐个从 wiki 解析，落在 src/data/events/*.json
+import summer2015 from './events/2015summer.json'
 
 export interface EventMap {
   /** 活动内唯一，如 'E-1' */
   id: string
   /** 展示用短名，如 'E1' */
   label: string
-  /** 关卡名（可选） */
+  /** 关卡名（海域译名） */
   name?: string
-  /** 推荐编成文字（可选），如 '2BB4CV'、'2BB4CV + 1CL1CLT4DD（联合舰队）' */
+  /** 作战名 */
+  opName?: string
+  /** 难度星数 */
+  difficulty?: number
+  /** 是否联合舰队（两队出击） */
+  combined?: boolean
+  /** 推荐编成文字 */
   fleet?: string
+  /** 带路备注 */
+  route?: string
   lock: { kind: 'lock'; tag: string } | { kind: 'free' } | { kind: 'exclude'; tags: string[] }
 }
 
 export interface LockEvent {
   /** 同时作为 localStorage 命名空间 */
   id: string
+  /** 时间简称，如 '2015夏' */
+  time?: string
   name: string
-  tags: LockTag[]
+  start?: string
+  end?: string
   maps: EventMap[]
 }
 
-const summerMaps: EventMap[] = [
-  { id: 'E-1', label: 'E1', lock: { kind: 'lock', tag: 'a' } },
-  { id: 'E-2', label: 'E2', lock: { kind: 'lock', tag: 'a' } },
-  { id: 'E-3', label: 'E3', lock: { kind: 'lock', tag: 'b' } },
-  { id: 'E-4', label: 'E4', lock: { kind: 'lock', tag: 'c' } },
-  { id: 'E-5', label: 'E5', lock: { kind: 'lock', tag: 'd' } },
-  { id: 'E-6', label: 'E6', lock: { kind: 'lock', tag: 'b' } },
-  { id: 'E-7', label: 'E7', lock: { kind: 'exclude', tags: ['d'] } },
-]
+/** 2015 秋：占位，还没按 wiki 核对，先用手写规则 */
+const autumn2015: LockEvent = {
+  id: '2015autumn',
+  time: '2015秋',
+  name: '2015 年秋活（未核对）',
+  maps: [
+    { id: 'E-1', label: 'E1', lock: { kind: 'lock', tag: '①' } },
+    { id: 'E-2', label: 'E2', lock: { kind: 'lock', tag: '①' } },
+    { id: 'E-3', label: 'E3', lock: { kind: 'lock', tag: '①' } },
+    { id: 'E-4', label: 'E4', lock: { kind: 'lock', tag: '②' } },
+    { id: 'E-5', label: 'E5', lock: { kind: 'free' } },
+  ],
+}
 
-const autumnMaps: EventMap[] = [
-  { id: 'E-1', label: 'E1', lock: { kind: 'lock', tag: 'a' } },
-  { id: 'E-2', label: 'E2', lock: { kind: 'lock', tag: 'a' } },
-  { id: 'E-3', label: 'E3', lock: { kind: 'lock', tag: 'a' } },
-  { id: 'E-4', label: 'E4', lock: { kind: 'lock', tag: 'b' } },
-  { id: 'E-5', label: 'E5', lock: { kind: 'free' } },
-]
-
-export const lockEvents: LockEvent[] = [
-  {
-    id: '2015summer',
-    name: '2015 年夏活 · 反击！第二次SN作战',
-    tags: [
-      { id: 'a', name: '①' },
-      { id: 'b', name: '②' },
-      { id: 'c', name: '③' },
-      { id: 'd', name: '④' },
-    ],
-    maps: summerMaps,
-  },
-  {
-    id: '2015autumn',
-    name: '2015 年秋活',
-    tags: [
-      { id: 'a', name: '①' },
-      { id: 'b', name: '②' },
-    ],
-    maps: autumnMaps,
-  },
-]
+export const lockEvents: LockEvent[] = [summer2015 as LockEvent, autumn2015]
 
 export function findEvent(id: string): LockEvent {
   return lockEvents.find((e) => e.id === id) ?? lockEvents[0]

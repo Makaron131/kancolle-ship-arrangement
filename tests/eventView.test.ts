@@ -7,26 +7,21 @@ const autumn = findEvent('2015autumn')
 
 describe('事件数据健全性', () => {
   it.each(lockEvents.map((e) => [e.name, e] as [string, LockEvent]))('%s 定义自洽', (_name, ev) => {
-    // id 唯一
-    expect(new Set(ev.tags.map((t) => t.id)).size).toBe(ev.tags.length)
+    // id / label 唯一
     expect(new Set(ev.maps.map((m) => m.id)).size).toBe(ev.maps.length)
     expect(new Set(ev.maps.map((m) => m.label)).size).toBe(ev.maps.length)
 
-    const tagIds = new Set(ev.tags.map((t) => t.id))
+    // 贴条只来自关卡数据：exclude 引用的贴条必须在某关的 lock 里真实出现过
+    const lockTags = ev.maps
+      .filter((m) => m.lock.kind === 'lock')
+      .map((m) => (m.lock as { tag: string }).tag)
     for (const m of ev.maps) {
-      if (m.lock.kind === 'lock') {
-        expect(tagIds.has(m.lock.tag), `${m.label} 引用了不存在的贴条 ${m.lock.tag}`).toBe(true)
-      } else if (m.lock.kind === 'exclude') {
+      if (m.lock.kind === 'exclude') {
         expect(m.lock.tags.length, `${m.label} 的排除条为空`).toBeGreaterThan(0)
-        for (const t of m.lock.tags) expect(tagIds.has(t)).toBe(true)
+        for (const t of m.lock.tags) {
+          expect(lockTags, `${m.label} 引用了不存在的贴条 ${t}`).toContain(t)
+        }
       }
-    }
-    // 每个贴条至少被一个关卡用到
-    for (const t of ev.tags) {
-      expect(
-        ev.maps.some((m) => m.lock.kind === 'lock' && m.lock.tag === t.id),
-        `贴条 ${t.name} 没被用到`,
-      ).toBe(true)
     }
   })
 })
@@ -34,7 +29,7 @@ describe('事件数据健全性', () => {
 describe('boxesOf', () => {
   it('15 夏：4 个框，关卡按贴条归位', () => {
     const boxes = boxesOf(summer)
-    expect(boxes.map((b) => b.label)).toEqual(['①', '②', '③', '④'])
+    expect(boxes.map((b) => b.label)).toEqual(['初动作战', '机动部队', '挺身部队', '西部方面'])
     expect(boxes.map((b) => b.maps)).toEqual([['E1', 'E2'], ['E3', 'E6'], ['E4'], ['E5']])
   })
 
@@ -50,8 +45,8 @@ describe('excludesOf / freesOf', () => {
     const ex = excludesOf(summer)
     expect(ex).toHaveLength(1)
     expect(ex[0].label).toBe('E7')
-    expect(ex[0].exclude).toEqual(['d'])
-    expect(ex[0].excludedLabels).toEqual(['④'])
+    expect(ex[0].exclude).toEqual(['西部方面'])
+    expect(ex[0].excludedLabels).toEqual(['西部方面'])
   })
 
   it('15 秋 E5 是自由关', () => {
@@ -64,20 +59,45 @@ describe('excludesOf / freesOf', () => {
 describe('mapRowsOf', () => {
   it('锁船文案', () => {
     expect(mapRowsOf(summer).map((r) => r.lockText)).toEqual([
-      '①',
-      '①',
-      '②',
-      '③',
-      '④',
-      '②',
-      '禁用 ④',
+      '初动作战',
+      '初动作战',
+      '机动部队',
+      '挺身部队',
+      '西部方面',
+      '机动部队',
+      '禁用 西部方面',
     ])
     expect(mapRowsOf(autumn).map((r) => r.lockText)).toEqual(['①', '①', '①', '②', '不锁'])
   })
 
-  it('缺 name / fleet 时给空串，界面显示占位', () => {
-    const row = mapRowsOf(summer)[0]
+  it('缺 name / fleet 时给空串，界面显示占位（15 秋目前是占位数据）', () => {
+    const row = mapRowsOf(autumn)[0]
     expect(row.name).toBe('')
     expect(row.fleet).toBe('')
+    expect(row.combinedText).toBe('')
+  })
+
+  it('15 夏的编成 / 带路 / 难度都解析出来了', () => {
+    const rows = mapRowsOf(summer)
+    expect(rows.map((r) => r.combinedText)).toEqual([
+      '单舰队',
+      '联合舰队',
+      '联合舰队',
+      '单舰队',
+      '单舰队',
+      '联合舰队',
+      '联合舰队',
+    ])
+    expect(rows[0].fleet).toBe('1CL 2DD 2BB 1CVL')
+    expect(rows[0].route).toContain('菊月')
+    expect(rows.map((r) => r.difficulty)).toEqual([
+      '☆x7',
+      '☆x9',
+      '☆x12',
+      '☆x13',
+      '☆x13',
+      '☆x14',
+      '☆x15',
+    ])
   })
 })

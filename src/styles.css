@@ -524,6 +524,19 @@ main {
   font-size: 12px;
   padding: 14px 0;
 }
+.lock-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--mut);
+}
+.lock-hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 .lock-note {
   color: var(--mut);
   font-size: 12px;

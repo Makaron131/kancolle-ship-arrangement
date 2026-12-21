@@ -1,10 +1,19 @@
 import type { EventMap, LockEvent } from '../data/events'
 
-/** 右侧一个贴条框：一个 tag + 它覆盖的关卡 */
+/** 贴条框里的一个关卡：关卡号 + 关卡名 + 推荐编成 */
+export interface BoxMap {
+  label: string
+  name: string
+  fleet: string
+  combinedText: string
+}
+
+/** 右侧一个贴条框：贴条名 + 它覆盖的关卡（按关卡顺序） */
 export interface BoxView {
   id: string
   label: string
   maps: string[]
+  details: BoxMap[]
 }
 
 /** 组合关：不锁船，但禁用某些贴条的船 */
@@ -25,30 +34,48 @@ export interface FreeView {
 export interface MapRow {
   label: string
   name: string
+  opName: string
   fleet: string
-  /** 锁船说明，如 '①'、'不锁'、'禁用 ④' */
+  route: string
+  /** '联合舰队' / '单舰队' / '' */
+  combinedText: string
+  difficulty: string
+  /** 锁船说明，如 '初动作战'、'不锁'、'禁用 西部方面' */
   lockText: string
 }
 
-function tagName(event: LockEvent, tagId: string): string {
-  return event.tags.find((t) => t.id === tagId)?.name ?? tagId
+function combinedTextOf(m: EventMap): string {
+  if (m.combined === true) return '联合舰队'
+  if (m.combined === false) return '单舰队'
+  return ''
 }
 
-export function lockTextOf(event: LockEvent, map: EventMap): string {
-  if (map.lock.kind === 'lock') return tagName(event, map.lock.tag)
+export function lockTextOf(map: EventMap): string {
+  if (map.lock.kind === 'lock') return map.lock.tag
   if (map.lock.kind === 'free') return '不锁'
-  return '禁用 ' + map.lock.tags.map((t) => tagName(event, t)).join('、')
+  return '禁用 ' + map.lock.tags.join('、')
 }
 
-/** 贴条框：按 tags 顺序，每个 tag 收集它的关卡 */
+/** 贴条框：按关卡顺序扫 maps，贴条首次出现的顺序即框的顺序 */
 export function boxesOf(event: LockEvent): BoxView[] {
-  return event.tags.map((t) => ({
-    id: t.id,
-    label: t.name,
-    maps: event.maps
-      .filter((m) => m.lock.kind === 'lock' && m.lock.tag === t.id)
-      .map((m) => m.label),
-  }))
+  const order: string[] = []
+  for (const m of event.maps) {
+    if (m.lock.kind === 'lock' && !order.includes(m.lock.tag)) order.push(m.lock.tag)
+  }
+  return order.map((tag) => {
+    const maps = event.maps.filter((m) => m.lock.kind === 'lock' && m.lock.tag === tag)
+    return {
+      id: tag,
+      label: tag,
+      maps: maps.map((m) => m.label),
+      details: maps.map((m) => ({
+        label: m.label,
+        name: m.name ?? '',
+        fleet: m.fleet ?? '',
+        combinedText: combinedTextOf(m),
+      })),
+    }
+  })
 }
 
 export function excludesOf(event: LockEvent): ExcludeView[] {
@@ -56,12 +83,7 @@ export function excludesOf(event: LockEvent): ExcludeView[] {
     .filter((m) => m.lock.kind === 'exclude')
     .map((m) => {
       const tags = m.lock.kind === 'exclude' ? m.lock.tags : []
-      return {
-        label: m.label,
-        maps: [m.label],
-        exclude: tags,
-        excludedLabels: tags.map((t) => tagName(event, t)),
-      }
+      return { label: m.label, maps: [m.label], exclude: tags, excludedLabels: tags }
     })
 }
 
@@ -75,7 +97,11 @@ export function mapRowsOf(event: LockEvent): MapRow[] {
   return event.maps.map((m) => ({
     label: m.label,
     name: m.name ?? '',
+    opName: m.opName ?? '',
     fleet: m.fleet ?? '',
-    lockText: lockTextOf(event, m),
+    route: m.route ?? '',
+    combinedText: combinedTextOf(m),
+    difficulty: m.difficulty ? '☆x' + m.difficulty : '',
+    lockText: lockTextOf(m),
   }))
 }

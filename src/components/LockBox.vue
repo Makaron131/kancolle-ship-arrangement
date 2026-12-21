@@ -46,6 +46,12 @@ function formOf(a: Assignment) {
     </div>
 
     <div class="lock-body">
+      <div class="lock-hints">
+        <span v-for="d in box.details" :key="d.label" class="lock-hint">
+          {{ d.label }} {{ d.name }}<template v-if="d.fleet"> ｜ {{ d.fleet }}</template
+          ><template v-if="d.combinedText">（{{ d.combinedText }}）</template>
+        </span>
+      </div>
       <div v-if="items.length" class="lock-items">
         <div v-for="a in items" :key="a.card" class="lock-item">
           <img

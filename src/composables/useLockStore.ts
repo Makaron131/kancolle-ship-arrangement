@@ -2,8 +2,10 @@ import { computed, reactive, ref, watch } from 'vue'
 import type { Card } from '../types'
 import type { LockEvent } from '../data/events'
 import { sanitize, totalAssigned, type Assignments } from '../lib/lock'
+import { boxesOf } from '../lib/eventView'
 
-const storageKey = (eventId: string) => `kc.lock.${eventId}.v1`
+// v2：框 id 从 a/b/c/d 换成贴条名，旧数据直接丢弃
+const storageKey = (eventId: string) => `kc.lock.${eventId}.v2`
 
 /**
  * 锁船分配：按活动分别存 localStorage（kc.lock.<eventId>.v1），切活动各自恢复。
@@ -29,7 +31,7 @@ export function useLockStore(cards: Card[], initialEvent: LockEvent) {
   function load() {
     const { value, dropped: d } = sanitize(
       readRaw(event.value.id),
-      event.value.tags.map((t) => t.id),
+      boxesOf(event.value).map((b) => b.id),
       validCards,
       validForms,
     )

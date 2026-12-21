@@ -172,7 +172,10 @@ onUnmounted(() => {
         <th>关卡</th>
         <th>关卡名</th>
         <th>推荐编成</th>
+        <th>带路</th>
+        <th>编成</th>
         <th>锁船</th>
+        <th>难度</th>
       </tr>
     </thead>
     <tbody>
@@ -180,7 +183,10 @@ onUnmounted(() => {
         <td>{{ m.label }}</td>
         <td>{{ m.name || '—' }}</td>
         <td>{{ m.fleet || '—' }}</td>
+        <td>{{ m.route || '—' }}</td>
+        <td>{{ m.combinedText || '—' }}</td>
         <td>{{ m.lockText }}</td>
+        <td>{{ m.difficulty || '—' }}</td>
       </tr>
     </tbody>
   </table>
