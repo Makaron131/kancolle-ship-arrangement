@@ -67,7 +67,7 @@ describe('2016 冬（礼号作战）', () => {
 
   it('反潜标记与依据', () => {
     const rows = mapRowsOf(winter)
-    expect(rows.map((r) => r.aswText)).toEqual(['是', '否', '是'])
+    expect(rows.map((r) => r.aswText)).toEqual(['是', '否', '否'])
     expect(winter.maps[0].aswNote).toContain('潜水舰')
   })
 

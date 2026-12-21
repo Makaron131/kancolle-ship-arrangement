@@ -235,6 +235,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.map-table thead')).toContainText('反潜')
     const rows = page.locator('.map-table tbody tr')
     await expect(rows.nth(0)).toContainText('是')
+    await expect(rows.nth(2)).toContainText('否')
     await expect(rows.nth(2)).toContainText('运输桶')
   })
 
