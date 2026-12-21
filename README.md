@@ -31,7 +31,9 @@ pnpm install
 pnpm dev            # 本地开发（Vite）
 pnpm build          # vue-tsc 类型检查 + 打包到 dist/
 pnpm build:single   # 额外产出 dist-single/index.html（JS/CSS 内联，双击即可打开）
-pnpm test           # Vitest
+pnpm test           # Vitest（单测）
+pnpm test:e2e       # Playwright E2E（首次先跑 pnpm exec playwright install chromium）
+pnpm verify         # 本地自查全套：数据校验 → lint → 类型 → 单测 → 构建 → E2E
 pnpm lint           # ESLint
 
 python3 scripts/build.py            # 重新抓数据 + 补齐缺失头像
@@ -57,7 +59,8 @@ public/img/              874 张 160×40 头像
 scripts/build.py         抓取 + 校验 + 生成
 scripts/inline.mjs       单文件版打包
 scripts/cache/           wiki 原始快照（离线复算 / CI 用）
-tests/                   data.test.ts（数据契约）、filter.test.ts（过滤逻辑）
+tests/                   data.test.ts（数据契约）、filter.test.ts（过滤）、lock.test.ts（锁船逻辑）
+tests/e2e/               Playwright：catalog.spec.ts、lock.spec.ts
 .github/workflows/ci.yml 校验 + 自动部署 Pages
 ```
 
@@ -104,6 +107,14 @@ tests/                   data.test.ts（数据契约）、filter.test.ts（过�
 - 系别：只存在于 `Template:舰娘导航`，从它渲染 HTML 的 navbox 层级（类别组 → 系 → 型）读。
 - 两边型号写法有 5 处不同，用归一化 + `SERIES_ALIAS` 对齐；`苍蓝` 是海雾舰队的系别，不是型号。
 - `build.py` 每次跑完做契约校验（字段齐全、id 唯一、型号必须属于对应类别、图片文件存在、数量不得比上次少），不过就退出码 1。
+
+## 测试与 CI 分工
+
+- **本地**：`pnpm verify` 一条命令跑完（数据校验、`eslint`、`vue-tsc`、Vitest、`vite build`、Playwright）。不装 git 钩子，push 前跑一下即可。
+- **GitHub Actions**（`.github/workflows/ci.yml`）：
+  - `push main` → 数据校验 + lint + 类型/构建 + 单测（约 40–60 秒），通过后部署 Pages。
+  - `pull_request` / 手动 `workflow_dispatch` → 额外跑 E2E（会安装 Chromium，慢一些），失败时保留 `test-results` 产物 7 天。
+  - 构建失败就不部署。
 
 ## 部署
 

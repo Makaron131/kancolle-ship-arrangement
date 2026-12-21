@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('图鉴验证页', () => {
+  test('渲染全部 337 张卡', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.card')).toHaveCount(337)
+    await expect(page.locator('.count')).toContainText('匹配 337 张卡 / 877 个形态')
+  })
+
+  test('搜索「赤城」并用下拉切换形态', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel('搜索舰船').fill('赤城')
+
+    await expect(page.locator('.card')).toHaveCount(1)
+    await expect(page.locator('.name')).toHaveText('赤城')
+    await expect(page.locator('.id')).toContainText('id 006')
+    await expect(page.locator('.card select option')).toHaveCount(4)
+
+    // 形态下拉切到第 4 个（赤城改二戊）
+    await page.locator('.card select').selectOption('3')
+    await expect(page.locator('.name')).toHaveText('赤城改二戊')
+    await expect(page.locator('.id')).toContainText('id 409')
+    await expect(page.locator('.card .banner')).toHaveAttribute('src', 'img/409.png')
+  })
+
+  test('类别树按 类别 -> 系别 -> 型号 展开', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: '类别树' }).click()
+
+    await expect(page.locator('.tree details')).toHaveCount(23)
+    const first = page.locator('.tree details').first()
+    await expect(first.locator('summary')).toContainText('战舰(BB)（31）')
+    await first.locator('summary').click()
+    await expect(first.locator('.series')).toHaveCount(4)
+    await expect(first.locator('.ship')).toHaveCount(31)
+  })
+
+  test('类别筛选走 URL 参数', async ({ page }) => {
+    await page.goto('/?category=' + encodeURIComponent('战舰(BB)'))
+    await expect(page.locator('.count')).toContainText('匹配 16 张卡 / 31 个形态')
+    await expect(page.locator('.card')).toHaveCount(16)
+  })
+})

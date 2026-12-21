@@ -5,21 +5,24 @@
   "type": "module",
   "description": "舰娘百科「舰娘类别」三层分类数据的提取结果与手工验证页",
   "scripts": {
-    "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "lint": "eslint .",
-    "format": "prettier --write .",
+    "build:single": "pnpm build && node scripts/inline.mjs",
     "data": "python3 scripts/build.py --no-images",
     "data:offline": "python3 scripts/build.py --offline --no-images",
-    "build:single": "pnpm build && node scripts/inline.mjs"
+    "dev": "vite",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "verify": "python3 scripts/build.py --offline --no-images --check && pnpm lint && vue-tsc --noEmit && pnpm test && pnpm build && playwright test"
   },
   "dependencies": {
     "vue": "^3.5.48"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
     "eslint": "^9.39.0",

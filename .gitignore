@@ -3,4 +3,8 @@ dist/
 dist-single/
 .pnpm-store/
 .npm-cache/
+.pw-browsers/
+test-results/
+playwright-report/
+blob-report/
 .DS_Store
