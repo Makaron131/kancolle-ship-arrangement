@@ -1,72 +1,93 @@
 # 舰娘图鉴数据验证页
 
-从[舰娘百科 · 舰娘类别](https://zh.kcwiki.cn/wiki/%E8%88%B0%E5%A8%98%E7%B1%BB%E5%88%AB)提取的三层类别（类别 / 系别 / 型号）+ 每个图鉴形态，做成一个静态页面，用于手工核对提取结果。
+从[舰娘百科 · 舰娘类别](https://zh.kcwiki.cn/wiki/%E8%88%B0%E5%A8%98%E7%B1%BB%E5%88%AB)提取的三层分类数据（类别 / 系别 / 型号）+ 每个图鉴形态，配一个 Vue 3 单页做手工核对。
+
+规模：23 类别 · 140 型号 · 337 张卡 · 877 个形态 · 874 张 160×40 头像。
 
 ## 页面怎么用
 
-直接双击 `index.html` 即可（无需服务器、无需构建）。
-
-- **搜索**：名字子串、图鉴号（`006`）、型号、系别都能搜，如 `赤城`、`翔鹤`、`006a`。
+- **搜索**：名字 / 图鉴号 / 型号 / 系别 / 原船页都能搜（`赤城`、`006a`、`glorious`），150ms 防抖。
 - **筛选**：类别 / 系别 / 型号三个下拉，可叠加。
-- **卡片**：一张卡 = 一艘船，卡片上的下拉切换形态（如 赤城 / 赤城改 / 赤城改二 / 赤城改二戊），切换后头像和 类别 / 系别 / 型号 同步变化。
-- **类别树**：按 类别 → 系别 → 型号 展开，直接核对三层归属。
-- 每条显示 160×40 头像、名称、id、图鉴号、类别、系别、型号，并从 wiki 原页面链接跳转核对。
+- **卡片**：一张卡 = 一艘船，卡片上的下拉切换形态（赤城 / 赤城改 / 赤城改二 / 赤城改二戊），切换后头像与 类别 / 系别 / 型号 同步变化。
+- **类别树**：按 类别 → 系别 → 型号 展开，核对三层归属。
+- **URL 参数**：筛选状态写进地址栏（`?text=赤城&category=…&view=tree`），刷新或分享链接可还原。
+- **键盘**：`/` 聚焦搜索框，`Esc` 清空，`↑` `↓` 在卡片间移动。
 
-## 数据
+## 常用命令
 
-| 文件 | 说明 |
-| --- | --- |
-| `data.js` | 页面用数据（`window.KC_DATA`），由脚本生成，勿手改 |
-| `data.json` | 同一份数据的纯 JSON |
-| `img/` | 每个形态的 160×40 头像（877 个形态中 874 张，缺 3 张海雾舰队） |
+```bash
+pnpm install
+pnpm dev            # 本地开发（Vite）
+pnpm build          # vue-tsc 类型检查 + 打包到 dist/
+pnpm build:single   # 额外产出 dist-single/index.html（JS/CSS 内联，双击即可打开）
+pnpm test           # Vitest
+pnpm lint           # ESLint
 
-规模：23 类别 / 140 型号 / 337 张卡 / 877 个形态。
+python3 scripts/build.py            # 重新抓数据 + 补齐缺失头像
+python3 scripts/build.py --no-images  # 只刷数据，不动图片
+python3 scripts/build.py --offline    # 用 scripts/cache 的 wiki 快照离线复算
+python3 scripts/build.py --offline --no-images --check   # 只校验并与已提交的 data.json 比对
+```
 
-字段：
+## 目录
+
+```
+index.html               Vite 入口
+src/
+  App.vue                状态编排（筛选、视图、URL 同步、键盘）
+  components/            StatsBar / SearchBar / FilterBar / ShipCard / CategoryTree / EmptyState
+  lib/filter.ts          匹配与过滤（纯函数，可测）
+  lib/tree.ts            类别 -> 系别 -> 型号 树
+  lib/urlState.ts        URL 参数读写
+  types.ts               KCData / Card / Form / CategoryNode 等类型
+  generated/shipData.ts  由 build.py 生成的数据模块（勿手改）
+data.json                同一份数据的纯 JSON（脚本与测试用）
+public/img/              874 张 160×40 头像
+scripts/build.py         抓取 + 校验 + 生成
+scripts/inline.mjs       单文件版打包
+scripts/cache/           wiki 原始快照（离线复算 / CI 用）
+tests/                   data.test.ts（数据契约）、filter.test.ts（过滤逻辑）
+.github/workflows/ci.yml 校验 + 自动部署 Pages
+```
+
+## 数据结构
 
 ```jsonc
 {
-  "card": "赤城",                    // 卡片分组键 = wiki 原船页
-  "forms": [{
-    "id": "006a",                    // 形态主键 = KanMusu 文件名里的 id
-    "no": "006",                     // 图鉴号
-    "name": "赤城改",                 // 中文名（页面显示名）
-    "category": "正规空母(CV)",
-    "series": "日系",
-    "class": "赤城型",
-    "wikiPage": "赤城",
-    "banner": "KanMusu006aHDBanner.png",
-    "img": "img/006a.png"            // 缺失时为 null
+  "source": { "page": "…", "nav": "…", "generatedAt": "2026-12-21 10:20:00" },
+  "stats": { "categories": 23, "classes": 140, "forms": 877, "cards": 337 },
+  "categories": [{ "name": "正规空母(CV)", "code": "CV", "anchor": "正规空母(CV)",
+                   "classes": [{ "name": "赤城型", "series": "日系" }] }],
+  "cards": [{
+    "card": "赤城",                       // 卡片 = wiki 原船页
+    "forms": [{
+      "id": "006a",                      // 形态主键 = KanMusu 文件名里的 id
+      "no": "006",                       // 图鉴号
+      "name": "赤城改",                   // 中文名
+      "category": "正规空母(CV)", "series": "日系", "class": "赤城型",
+      "wikiPage": "赤城", "banner": "KanMusu006aHDBanner.png", "img": "img/006a.png"
+    }]
   }]
 }
 ```
 
-`categories` 字段另存一份 类别 → 型号（含系别）的树。
+类别 / 系别 / 型号记在**形态**上（大和改二 是 BC、大和改二重 是 BBV）；卡片只是分组键。
 
-## 重新生成
+## 数据怎么来的
 
-```bash
-python3 scripts/build.py              # 抓取 + 下载缺失头像
-python3 scripts/build.py --no-images  # 只刷数据
-python3 scripts/build.py --offline    # 用 scripts/cache 缓存，不联网
-```
+- 类别、型号、船：`舰娘类别` 页 wikitext，按 `==标题==` 切块、表格「图行 + 名字行」同列对齐取 id 与名。
+- 系别：只存在于 `Template:舰娘导航`，从它渲染 HTML 的 navbox 层级（类别组 → 系 → 型）读。
+- 两边型号写法有 5 处不同，用归一化 + `SERIES_ALIAS` 对齐；`苍蓝` 是海雾舰队的系别，不是型号。
+- `build.py` 每次跑完做契约校验（字段齐全、id 唯一、型号必须属于对应类别、图片文件存在、数量不得比上次少），不过就退出码 1。
 
-脚本只用标准库。运行完会打印校验结果：条数统计，以及缺系别 / 缺 id / id 重复 / 缺头像等异常；正常应输出「全部校验通过」。
+## 部署
 
-系别只存在于 `Template:舰娘导航`，从它的渲染 HTML 的 navbox 层级读取；两边型号名有 5 处写法不同，已用归一化 + 别名表对齐（`scripts/build.py` 顶部 `SERIES_ALIAS`）。
+Pages 走 GitHub Actions 自动部署：Settings → Pages → Source 选 **GitHub Actions**，之后 push `main` 会自动校验并发布 `dist/`。
 
-## 部署到 GitHub Pages
-
-```bash
-git init && git add -A && git commit -m "kcwiki ship table + verify page"
-git remote add origin git@github.com:<你>/<仓库>.git && git push -u origin main
-```
-
-然后在仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`，保存后访问
-`https://<你>.github.io/<仓库>/`。数据与图片都是仓库内相对路径，无需任何配置。
+也可以手动：`pnpm build`，把 `dist/` 丢到任意静态托管；想让 Windows 上双击即用就跑 `pnpm build:single`，把 `dist-single/` 整个目录拷走，双击 `index.html`。
 
 ## 已知问题
 
-- 海雾舰队 3 条（`雾舰榛名` / `雾舰高雄` / `雾舰伊欧娜`）没有 HDBanner，页面显示「无头像」。
-- `光荣(Glorious)` 有两个图鉴号（`612` 巡洋战舰 / `617` 正规空母），同名不同 id，按 id 区分；它们同属 wiki 原船页，所以归在同一张卡的不同形态里。
-- 系别不在类别页表格内，改模板结构后需重跑并看校验输出。
+- 海雾舰队 3 条（雾舰榛名 / 雾舰高雄 / 雾舰伊欧娜）本来就没有 HDBanner，页面标「无头像」。
+- `光荣(Glorious)` 有两个图鉴号（`612` 巡洋战舰 / `617` 正规空母），同名不同 id，按 id 区分，同属一张卡的形态。
+- `data.json` 的 `generatedAt` 每次生成都会变；`--check` 比对时已忽略该字段。

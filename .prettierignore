@@ -1,0 +1,6 @@
+dist/
+node_modules/
+data.json
+public/
+src/generated/
+scripts/cache/

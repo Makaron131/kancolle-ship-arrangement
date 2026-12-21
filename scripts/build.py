@@ -3,9 +3,9 @@
 """
 从舰娘百科（zh.kcwiki.cn）抓取「舰娘类别」页，产出：
 
-  data.js       页面用的数据（window.KC_DATA = {...}）
-  data.json     同一份数据的纯 JSON，便于脚本/校验使用
-  img/*.png     每个形态的 160x40 头像（HDBanner 缩略图）
+  data.json                  同一份数据的纯 JSON，脚本/测试用
+  src/generated/shipData.ts  前端数据模块（Vue 直接 import，file:// 也能跑）
+  public/img/*.png           每个形态的 160x40 头像（HDBanner 缩略图）
 
 用法:
   python3 scripts/build.py              # 抓数据 + 下载缺失图片
@@ -32,7 +32,7 @@ HEADERS = {"User-Agent": "kcwiki-ship-table-builder/1.0 (personal use)"}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", "cache")
-IMG_DIR = os.path.join(ROOT, "img")
+IMG_DIR = os.path.join(ROOT, "public", "img")
 
 # 同型但两处写法不同，需人工对齐（键为导航模板写法，值为类别页写法）
 SERIES_ALIAS = {
@@ -198,7 +198,7 @@ def banner_name(fid):
     return "KanMusu%sHDBanner.png" % fid
 
 
-def build(offline=False, images=True):
+def build(offline=False, images=True, check=False):
     wt = fetch_json({"action": "parse", "page": PAGE, "prop": "wikitext"},
                     "leibie_wikitext.json", offline)["parse"]["wikitext"]
     nav_html = fetch_json({"action": "parse", "page": NAV, "prop": "text"},
@@ -251,9 +251,7 @@ def build(offline=False, images=True):
 
     # ------------------------------------------------ 头像
     ids = [f["id"] for c in card_list for f in c["forms"] if f["id"]]
-    img_map, missing_img = {}, []
-    if images:
-        img_map, missing_img = fetch_images(ids)
+    img_map, missing_img = fetch_images(ids, download=images)
 
     # 把本地图路径写回去
     for c in card_list:
@@ -278,49 +276,138 @@ def build(offline=False, images=True):
     }
 
     os.makedirs(ROOT, exist_ok=True)
+    prev = load_previous_stats()
+
+    # ------------------------------------------------ 数据契约校验
+    errors, notes = validate(data)
+    notes = warns + notes
+    if no_series:
+        errors.append("缺系别 %d 条: %s" % (len(no_series), no_series[:10]))
+    if unclassified:
+        errors.append("navbox 未识别单元格 %d 个: %s" % (len(unclassified), unclassified[:10]))
+    if conflicts:
+        errors.append("系别冲突: %s" % conflicts[:10])
+    if prev:
+        for k in ("categories", "classes", "forms", "cards"):
+            if data["stats"][k] < prev.get(k, 0):
+                errors.append("%s 数量减少: %s -> %s（解析回归？）" % (k, prev.get(k), data["stats"][k]))
+    if missing_img:
+        notes.append("缺头像 %d 个: %s" % (len(missing_img), missing_img[:10]))
+
+    print("类别 %d / 型号 %d / 形态 %d / 卡片 %d" % (
+        data["stats"]["categories"], data["stats"]["classes"],
+        data["stats"]["forms"], data["stats"]["cards"]))
+    if prev and prev != data["stats"]:
+        print("与上次相比: " + ", ".join(
+            "%s %s -> %s" % (k, prev.get(k, "-"), data["stats"][k]) for k in data["stats"]))
+    for n in notes:
+        print("  [提示] " + n)
+    if errors:
+        print("\n[校验失败 %d 项]" % len(errors))
+        for e in errors:
+            print(" -", e)
+        sys.exit(1)
+    print("校验通过：结构完整 / id 唯一 / 系别齐全")
+
+    if check:
+        committed = os.path.join(ROOT, "data.json")
+        if not os.path.exists(committed):
+            print("没有已提交的 data.json 可比对")
+            return data
+        old = json.load(open(committed, encoding="utf-8"))
+        a, b = normalize_for_diff(old), normalize_for_diff(data)
+        if a != b:
+            print("\n[校验失败] 重新生成的数据与已提交的 data.json 不一致，请跑 python3 scripts/build.py 后提交")
+            sys.exit(1)
+        print("与已提交的 data.json 一致")
+        return data
+
+    # ------------------------------------------------ 落盘
     with open(os.path.join(ROOT, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(ROOT, "data.js"), "w", encoding="utf-8") as f:
+    gen_dir = os.path.join(ROOT, "src", "generated")
+    os.makedirs(gen_dir, exist_ok=True)
+    with open(os.path.join(gen_dir, "shipData.ts"), "w", encoding="utf-8") as f:
         f.write("// 由 scripts/build.py 自动生成，请勿手改\n")
-        f.write("window.KC_DATA = ")
-        json.dump(data, f, ensure_ascii=False)
-        f.write(";\n")
-
-    # ------------------------------------------------ 校验输出
-    print("类别 %d / 型号 %d / 形态 %d / 卡片 %d" % (
-        len(cats), len(class_names), len(entries), len(card_list)))
-    problems = []
-    if warns:
-        problems += warns
-    if no_series:
-        problems.append("缺系别 %d 条: %s" % (len(no_series), no_series[:10]))
-    if unclassified:
-        problems.append("navbox 未识别单元格 %d 个: %s" % (len(unclassified), unclassified[:10]))
-    if conflicts:
-        problems.append("系别冲突: %s" % conflicts[:10])
-    if missing_img:
-        problems.append("缺头像 %d 个: %s" % (len(missing_img), missing_img[:10]))
-    no_id = [e["name"] for e in entries if not e["id"]]
-    if no_id:
-        problems.append("缺 id 条目: %s" % no_id)
-    ids_seen = [e["id"] for e in entries if e["id"]]
-    if len(ids_seen) != len(set(ids_seen)):
-        dup = sorted({i for i in ids_seen if ids_seen.count(i) > 1})
-        problems.append("id 重复: %s" % dup)
-
-    if problems:
-        print("\n[需注意 %d 项]" % len(problems))
-        for p in problems:
-            print(" -", p)
-    else:
-        print("全部校验通过：无缺系别 / 无缺 id / 无 id 重复 / 无缺头像")
+        f.write("import type { KCData } from '../types'\n\n")
+        f.write("export const shipData: KCData = ")
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write("\n")
     return data
+
+
+def normalize_for_diff(data):
+    d = json.loads(json.dumps(data))
+    d.get("source", {}).pop("generatedAt", None)
+    return d
+
+
+def load_previous_stats():
+    path = os.path.join(ROOT, "data.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f).get("stats")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def validate(data):
+    """结构性校验：任何一条不过都视为失败（退出码 1）。"""
+    errors, notes = [], []
+    cards, cats = data["cards"], data["categories"]
+
+    if not cats:
+        errors.append("没有任何类别")
+    if not cards:
+        errors.append("没有任何卡片")
+
+    classes_of = {c["name"]: {k["name"] for k in c["classes"]} for c in cats}
+    seen_ids = set()
+    for card in cards:
+        if not card["card"]:
+            errors.append("卡片缺少 card 名")
+        if not card["forms"]:
+            errors.append("卡片 %s 没有形态" % card["card"])
+        for fm in card["forms"]:
+            for key in ("id", "no", "name", "category", "series", "class", "wikiPage"):
+                if not fm.get(key):
+                    errors.append("形态 %s/%s 缺字段 %s" % (card["card"], fm.get("id"), key))
+            if fm.get("id") in seen_ids:
+                errors.append("id 重复: %s" % fm["id"])
+            seen_ids.add(fm.get("id"))
+            if fm.get("category") not in classes_of:
+                errors.append("形态 %s 的类别不在类别表里: %s" % (fm.get("id"), fm.get("category")))
+            elif fm.get("class") not in classes_of[fm["category"]]:
+                errors.append("形态 %s 的型号 %s 不属于类别 %s" %
+                              (fm.get("id"), fm.get("class"), fm.get("category")))
+            if fm.get("img") and not os.path.exists(os.path.join(ROOT, "public", fm["img"])):
+                errors.append("图片文件不存在: %s" % fm["img"])
+
+    forms = [fm for c in cards for fm in c["forms"]]
+    expect = {
+        "categories": len(cats),
+        "classes": len({k["name"] for c in cats for k in c["classes"]}),
+        "forms": len(forms),
+        "cards": len(cards),
+    }
+    if data["stats"] != expect:
+        errors.append("stats 与实际数量不一致: %s vs %s" % (data["stats"], expect))
+
+    # 型号表里的每个型号都应该真的有船（否则是解析残渣）
+    used = {(fm["category"], fm["class"]) for fm in forms}
+    dangling = [(c["name"], k["name"]) for c in cats for k in c["classes"]
+                if (c["name"], k["name"]) not in used]
+    if dangling:
+        notes.append("型号无对应船 %d 个: %s" % (len(dangling), dangling[:5]))
+    return errors, notes
 
 
 # ---------------------------------------------------------------- 头像下载
 
-def fetch_images(ids):
-    """用 API 拿 HDBanner 原图地址，推出 160px 缩略图地址并下载到 img/。"""
+def fetch_images(ids, download=True):
+    """本地已有的直接映射；download=True 时再用 API 补齐缺的（160px 缩略图）。"""
     os.makedirs(IMG_DIR, exist_ok=True)
     local, missing = {}, []
     todo = []
@@ -330,6 +417,10 @@ def fetch_images(ids):
             local[fid] = "img/%s.png" % fid
         else:
             todo.append(fid)
+
+    if not download:
+        missing = list(todo)
+        return local, missing
 
     for i in range(0, len(todo), 40):
         chunk = todo[i:i + 40]
@@ -359,9 +450,10 @@ def fetch_images(ids):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="使用 scripts/cache 缓存，不联网")
-    ap.add_argument("--no-images", action="store_true", help="不下载头像")
+    ap.add_argument("--no-images", action="store_true", help="不下载头像（只映射本地已有的）")
+    ap.add_argument("--check", action="store_true", help="只校验，并与已提交的 data.json 比对")
     a = ap.parse_args()
-    build(offline=a.offline, images=not a.no_images)
+    build(offline=a.offline, images=not a.no_images, check=a.check)
 
 
 if __name__ == "__main__":

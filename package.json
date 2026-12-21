@@ -1,0 +1,35 @@
+{
+  "name": "kancolle-ship-arrangement",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "舰娘百科「舰娘类别」三层分类数据的提取结果与手工验证页",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "data": "python3 scripts/build.py --no-images",
+    "data:offline": "python3 scripts/build.py --offline --no-images",
+    "build:single": "pnpm build && node scripts/inline.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4"
+  }
+}

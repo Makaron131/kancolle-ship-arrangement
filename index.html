@@ -1,70 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>舰娘图鉴数据验证</title>
-<style>
-  :root { --bd:#dfe3e8; --mut:#6b7684; --bg:#f6f8fa; --ac:#2f6feb; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#1f2328; background:var(--bg); }
-  header { background:#fff; border-bottom:1px solid var(--bd); padding:14px 20px; }
-  h1 { font-size:17px; margin:0 0 4px; }
-  .sub { color:var(--mut); font-size:12px; }
-  .sub a { color:var(--ac); }
-  .bar { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--bd); padding:10px 20px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; z-index:5; }
-  input[type=search], select { padding:6px 8px; border:1px solid var(--bd); border-radius:6px; font-size:13px; background:#fff; }
-  input[type=search] { width:240px; }
-  .seg { display:flex; border:1px solid var(--bd); border-radius:6px; overflow:hidden; }
-  .seg button { border:0; background:#fff; padding:6px 12px; font-size:13px; cursor:pointer; }
-  .seg button.on { background:var(--ac); color:#fff; }
-  .count { color:var(--mut); font-size:12px; margin-left:auto; }
-  main { padding:16px 20px 60px; }
-  .cards { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); }
-  .card { background:#fff; border:1px solid var(--bd); border-radius:8px; padding:10px; }
-  .card .row { display:flex; align-items:center; gap:10px; }
-  .banner { width:160px; height:40px; flex:0 0 160px; background:var(--bg); border-radius:4px; object-fit:contain; }
-  .noimg { width:160px; height:40px; flex:0 0 160px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#b42318; background:#fef3f2; border:1px dashed #fda29b; border-radius:4px; }
-  .name { font-weight:600; font-size:15px; }
-  .id { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:var(--mut); }
-  .meta { margin-top:8px; font-size:12px; color:#454d59; display:flex; flex-wrap:wrap; gap:6px; }
-  .tag { background:var(--bg); border:1px solid var(--bd); border-radius:4px; padding:1px 6px; }
-  .card select { margin-top:8px; width:100%; }
-  .card a { color:var(--ac); text-decoration:none; font-size:12px; }
-  .warn { color:#b42318; }
-  .tree details { background:#fff; border:1px solid var(--bd); border-radius:8px; padding:8px 12px; margin-bottom:8px; }
-  .tree summary { cursor:pointer; font-weight:600; }
-  .tree ul { margin:6px 0 6px 4px; padding-left:18px; }
-  .tree li { font-weight:400; }
-  .tree .ship { display:inline-block; margin:2px 8px 2px 0; }
-  .tree .ship a { color:#1f2328; }
-  .tree .ship a:hover { color:var(--ac); }
-  .empty { color:var(--mut); padding:30px 0; }
-</style>
-</head>
-<body>
-<header>
-  <h1>舰娘图鉴 · 数据验证</h1>
-  <div class="sub" id="stats"></div>
-</header>
-
-<div class="bar">
-  <input type="search" id="q" placeholder="搜名字 / 图鉴号，如：赤城、006、翔鹤">
-  <select id="fCat"><option value="">全部类别</option></select>
-  <select id="fSeries"><option value="">全部系别</option></select>
-  <select id="fClass"><option value="">全部型号</option></select>
-  <div class="seg">
-    <button id="vCards" class="on">卡片</button><button id="vTree">类别树</button>
-  </div>
-  <span class="count" id="count"></span>
-</div>
-
-<main>
-  <div id="cards" class="cards"></div>
-  <div id="tree" class="tree" hidden></div>
-</main>
-
-<script src="data.js"></script>
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>舰娘图鉴数据验证</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

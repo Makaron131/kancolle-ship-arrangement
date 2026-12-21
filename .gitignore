@@ -1,2 +1,6 @@
-scripts/cache/
+node_modules/
+dist/
+dist-single/
+.pnpm-store/
+.npm-cache/
 .DS_Store
