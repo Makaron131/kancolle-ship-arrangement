@@ -9,7 +9,13 @@ async function dragInto(page: Page, ship: string, boxIndex: number) {
 
 test.describe('锁船规划页', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear())
+    // 每个用例开头清一次 localStorage（reload 时不再清，否则测不出持久化）
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
     await page.goto('/?page=lock')
   })
 
