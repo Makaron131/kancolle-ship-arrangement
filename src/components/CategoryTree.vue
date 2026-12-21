@@ -2,10 +2,6 @@
 import type { TreeCategory } from '../lib/tree'
 
 defineProps<{ tree: TreeCategory[] }>()
-
-function wikiUrl(page: string) {
-  return 'https://zh.kcwiki.cn/wiki/' + encodeURIComponent(page)
-}
 </script>
 
 <template>
@@ -16,15 +12,12 @@ function wikiUrl(page: string) {
         <b>{{ s.name }}</b>
         <div v-for="k in s.classes" :key="k.name" class="class-line">
           <span class="tag">{{ k.name }}</span>
-          <a
+          <span
             v-for="f in k.forms"
             :key="f.id"
             class="ship"
-            :href="wikiUrl(f.wikiPage)"
             :title="`${f.id} · ${f.category} · ${f.series} · ${f.class}`"
-            target="_blank"
-            rel="noreferrer"
-            >{{ f.name }}</a
+            >{{ f.name }}</span
           >
         </div>
       </div>

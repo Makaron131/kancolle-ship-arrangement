@@ -153,11 +153,6 @@ main {
   margin-top: 8px;
   width: 100%;
 }
-.card a {
-  color: var(--ac);
-  text-decoration: none;
-  font-size: 12px;
-}
 .warn {
   color: var(--warn);
 }
@@ -182,13 +177,7 @@ main {
 .tree .ship {
   display: inline-block;
   margin-right: 8px;
-  color: #1f2328;
-  text-decoration: none;
   font-size: 13px;
-}
-.tree .ship:hover {
-  color: var(--ac);
-  text-decoration: underline;
 }
 .empty {
   color: var(--mut);

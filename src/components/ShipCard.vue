@@ -14,9 +14,6 @@ watch(
 )
 
 const form = computed(() => props.card.forms[selected.value])
-const wikiUrl = computed(
-  () => 'https://zh.kcwiki.cn/wiki/' + encodeURIComponent(form.value.wikiPage),
-)
 const imgFailed = ref(false)
 watch(form, () => (imgFailed.value = false))
 </script>
@@ -45,7 +42,6 @@ watch(form, () => (imgFailed.value = false))
       <span class="tag">{{ form.category }}</span>
       <span class="tag">{{ form.series }}</span>
       <span class="tag">{{ form.class }}</span>
-      <a :href="wikiUrl" target="_blank" rel="noreferrer">wiki</a>
       <span v-if="!form.img" class="warn">无 160×40 头像</span>
     </div>
 

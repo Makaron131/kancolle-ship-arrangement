@@ -56,18 +56,32 @@ tests/                   data.test.ts（数据契约）、filter.test.ts（过�
 {
   "source": { "page": "…", "nav": "…", "generatedAt": "2026-12-21 10:20:00" },
   "stats": { "categories": 23, "classes": 140, "forms": 877, "cards": 337 },
-  "categories": [{ "name": "正规空母(CV)", "code": "CV", "anchor": "正规空母(CV)",
-                   "classes": [{ "name": "赤城型", "series": "日系" }] }],
-  "cards": [{
-    "card": "赤城",                       // 卡片 = wiki 原船页
-    "forms": [{
-      "id": "006a",                      // 形态主键 = KanMusu 文件名里的 id
-      "no": "006",                       // 图鉴号
-      "name": "赤城改",                   // 中文名
-      "category": "正规空母(CV)", "series": "日系", "class": "赤城型",
-      "wikiPage": "赤城", "banner": "KanMusu006aHDBanner.png", "img": "img/006a.png"
-    }]
-  }]
+  "categories": [
+    {
+      "name": "正规空母(CV)",
+      "code": "CV",
+      "anchor": "正规空母(CV)",
+      "classes": [{ "name": "赤城型", "series": "日系" }],
+    },
+  ],
+  "cards": [
+    {
+      "card": "赤城", // 卡片 = wiki 原船页
+      "forms": [
+        {
+          "id": "006a", // 形态主键 = KanMusu 文件名里的 id
+          "no": "006", // 图鉴号
+          "name": "赤城改", // 中文名
+          "category": "正规空母(CV)",
+          "series": "日系",
+          "class": "赤城型",
+          "wikiPage": "赤城",
+          "banner": "KanMusu006aHDBanner.png",
+          "img": "img/006a.png",
+        },
+      ],
+    },
+  ],
 }
 ```
 
