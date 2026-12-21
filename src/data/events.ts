@@ -27,8 +27,8 @@ export const lockEvents: LockEvent[] = [
     id: '2015summer',
     name: '2015 年夏活 · 反击！第二次SN作战',
     boxes: [
-      { id: 'a', label: '① E1·E2', maps: ['E-1', 'E-2'] },
-      { id: 'b', label: '② E3·E6', maps: ['E-3', 'E-6'] },
+      { id: 'a', label: '① E1 · E2', maps: ['E-1', 'E-2'] },
+      { id: 'b', label: '② E3 · E6', maps: ['E-3', 'E-6'] },
       { id: 'c', label: '③ E4', maps: ['E-4'] },
       { id: 'd', label: '④ E5', maps: ['E-5'] },
     ],

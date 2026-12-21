@@ -39,43 +39,42 @@ function formOf(a: Assignment) {
     @dragleave="over = false"
     @drop.prevent="onDrop"
   >
-    <header class="lock-head">
+    <div class="lock-side">
       <span class="lock-label">{{ box.label }}</span>
-      <span class="lock-maps">{{ box.maps.join(' / ') }}</span>
+      <span class="lock-maps">{{ box.maps.join(' · ') }}</span>
       <span class="lock-count">{{ items.length }}</span>
-    </header>
+    </div>
 
-    <ul class="lock-items">
-      <li v-for="a in items" :key="a.card" class="lock-item">
-        <img
-          v-if="formOf(a)?.img"
-          class="banner sm"
-          :src="formOf(a)!.img!"
-          :alt="a.card"
-          width="160"
-          height="40"
-          loading="lazy"
-        />
-        <div class="lock-item-main">
+    <div class="lock-body">
+      <div v-if="items.length" class="lock-items">
+        <div v-for="a in items" :key="a.card" class="lock-item">
+          <img
+            v-if="formOf(a)?.img"
+            class="banner sm"
+            :src="formOf(a)!.img!"
+            :alt="a.card"
+            width="160"
+            height="40"
+            loading="lazy"
+          />
           <span class="lock-item-name">{{ a.card }}</span>
-          <span class="id">{{ formOf(a)?.id }}</span>
+          <select
+            v-if="(cards.get(a.card)?.forms.length ?? 0) > 1"
+            class="lock-form"
+            :value="a.form"
+            :aria-label="`${a.card} 的形态`"
+            @change="emit('form', a.card, ($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="f in cards.get(a.card)?.forms ?? []" :key="f.id" :value="f.id">
+              {{ f.name }}
+            </option>
+          </select>
+          <button class="lock-x" :aria-label="`移除 ${a.card}`" @click="emit('remove', a.card)">
+            ×
+          </button>
         </div>
-        <select
-          class="lock-form"
-          :value="a.form"
-          :aria-label="`${a.card} 的形态`"
-          @change="emit('form', a.card, ($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="f in cards.get(a.card)?.forms ?? []" :key="f.id" :value="f.id">
-            {{ f.name }}
-          </option>
-        </select>
-        <button class="lock-x" :aria-label="`移除 ${a.card}`" @click="emit('remove', a.card)">
-          ×
-        </button>
-      </li>
-    </ul>
-
-    <div v-if="!items.length" class="lock-empty">把左边的船拖进来</div>
+      </div>
+      <div v-else class="lock-empty">把左边的船拖到这里</div>
+    </div>
   </section>
 </template>

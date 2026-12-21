@@ -1,10 +1,15 @@
 import { expect, type Page, test } from '@playwright/test'
 
 const STORAGE_KEY = 'kc.lock.2015summer.v1'
-const SHIP = (name: string) => `.ship-row:has(.ship-row-name:text-is("${name}"))`
+const leaf = (page: Page, ship: string) => page.locator('.tnode.ship', { hasText: ship }).first()
+const box = (page: Page, i: number) => page.locator('.lock-box').nth(i)
 
 async function dragInto(page: Page, ship: string, boxIndex: number) {
-  await page.locator(SHIP(ship)).dragTo(page.locator('.lock-box').nth(boxIndex))
+  await page.getByLabel('搜索舰船').fill(ship)
+  const l = leaf(page, ship)
+  await expect(l).toBeVisible()
+  await l.dragTo(box(page, boxIndex))
+  await page.getByLabel('搜索舰船').fill('')
 }
 
 test.describe('锁船规划页（生产构建）', () => {
@@ -26,40 +31,100 @@ test.describe('锁船规划页（生产构建）', () => {
     await page.goto('/?page=lock')
   })
 
-  test('四个贴条框 + 空列表状态', async ({ page }) => {
+  test('四个贴条框 + 默认全部折叠', async ({ page }) => {
     await expect(page.locator('.lock-label')).toHaveText([
-      '① E1·E2',
-      '② E3·E6',
+      '① E1 · E2',
+      '② E3 · E6',
       '③ E4',
       '④ E5',
       'E7',
     ])
-    await expect(page.locator('.ship-row')).toHaveCount(337)
     await expect(page.locator('.lock-count')).toHaveText(['0', '0', '0', '0', '0'])
     await expect(page.locator('.lock-composite')).toContainText('还没有贴条')
+
+    // 默认全部折叠：只有类别行，没有船
+    await expect(page.locator('.tnode.cat')).toHaveCount(22)
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+    await expect(page.locator('.count')).toContainText('列表 337 / 337 艘')
+  })
+
+  test('全部展开 / 全部收起（面板内切换按钮）', async ({ page }) => {
+    await page.getByRole('button', { name: '全部展开' }).click()
+    // 跨类别的船（大和 / 扶桑 / 千岁…）会在多个类别里各出现一次，所以船行数 > 337
+    await expect(page.locator('.tnode.ship')).toHaveCount(372)
+
+    await page.getByRole('button', { name: '全部收起' }).click()
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+    await expect(page.locator('.tnode.cat')).toHaveCount(22)
+    await expect(page.getByRole('button', { name: '全部展开' })).toBeVisible()
+  })
+
+  test('列表滚动时面板头部（搜索/筛选/展开）保持可见', async ({ page }) => {
+    await page.getByRole('button', { name: '全部展开' }).click()
+    await page.locator('.lock-list-body').evaluate((el) => (el.scrollTop = 2000))
+
+    await expect(page.getByLabel('搜索舰船')).toBeVisible()
+    await expect(page.getByLabel('按系别筛选')).toBeVisible()
+    await expect(page.getByLabel('按型号筛选')).toBeVisible()
+    await expect(page.getByRole('button', { name: '全部收起' })).toBeVisible()
+    // 头部在面板内，不在全局工具栏里
+    await expect(page.locator('.bar .lock-list-head')).toHaveCount(0)
+  })
+
+  test('搜索会自动裁剪并展开命中类别', async ({ page }) => {
+    await page.getByLabel('搜索舰船').fill('赤城')
+
+    await expect(page.locator('.tnode.cat')).toHaveCount(1)
+    await expect(page.locator('.tnode.cat')).toContainText('正规空母(CV)')
+    await expect(page.locator('.tnode.ship')).toHaveCount(1)
+    await expect(page.locator('.tnode.ship')).toContainText('赤城型 · 日系')
+    await expect(page.locator('.count')).toContainText('列表 1 / 337 艘')
+
+    await page.getByLabel('搜索舰船').fill('')
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+    await expect(page.locator('.tnode.cat')).toHaveCount(22)
+  })
+
+  test('按系别 / 型号筛选', async ({ page }) => {
+    await page.getByLabel('按系别筛选').selectOption('德系')
+    await expect(page.locator('.tnode.ship')).toHaveCount(6)
+    await expect(page.locator('.count')).toContainText('列表 6 / 337 艘')
+
+    await page.getByLabel('按系别筛选').selectOption('')
+    await page.getByLabel('按型号筛选').selectOption('金刚型')
+    await expect(page.locator('.tnode.ship')).toHaveCount(4)
+    await expect(page.locator('.tnode.ship').first()).toContainText('金刚')
+
+    await page.getByLabel('按型号筛选').selectOption('')
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+    await expect(page.locator('.tnode.cat')).toHaveCount(22)
   })
 
   test('把「长门」拖进 ① 框：计数、置灰、写 localStorage', async ({ page }) => {
     await dragInto(page, '长门', 0)
 
-    const box = page.locator('.lock-box').first()
-    await expect(box.locator('.lock-item')).toHaveCount(1)
-    await expect(box.locator('.lock-item-name')).toHaveText('长门')
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
+    await expect(box(page, 0).locator('.lock-item-name')).toHaveText('长门')
     await expect(page.locator('.lock-count').first()).toHaveText('1')
-    await expect(page.locator(SHIP('长门'))).toHaveClass(/locked/)
     await expect(page.locator('.lock-composite .chip')).toHaveText(['长门'])
 
     const saved = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)
     expect(JSON.parse(saved!)).toEqual({ a: [{ card: '长门', form: '001' }], b: [], c: [], d: [] })
+
+    // 列表里已贴条的船置灰、标出所在框
+    await page.getByLabel('搜索舰船').fill('长门')
+    await expect(leaf(page, '长门')).toHaveClass(/locked/)
+    await expect(leaf(page, '长门')).toHaveAttribute('draggable', 'false')
   })
 
   test('刷新后分配还在', async ({ page }) => {
     await dragInto(page, '长门', 0)
     await page.reload()
 
-    await expect(page.locator('.lock-box').first().locator('.lock-item-name')).toHaveText('长门')
+    await expect(box(page, 0).locator('.lock-item-name')).toHaveText('长门')
     await expect(page.locator('.lock-count').first()).toHaveText('1')
-    await expect(page.locator(SHIP('长门'))).toHaveClass(/locked/)
+    await page.getByLabel('搜索舰船').fill('长门')
+    await expect(leaf(page, '长门')).toHaveClass(/locked/)
   })
 
   test('E7 汇总排除 ④ 的船，其余保留', async ({ page }) => {
@@ -68,21 +133,39 @@ test.describe('锁船规划页（生产构建）', () => {
     await dragInto(page, '俾斯麦', 3) // ④
 
     const e7 = page.locator('.lock-composite')
-    await expect(e7).toContainText('不能用 ④ E5 的船')
+    await expect(e7).toContainText('− ④ E5 的船')
     await expect(e7.locator('.chip')).toHaveText(['长门', '赤城'])
     await expect(e7.locator('.chip', { hasText: '俾斯麦' })).toHaveCount(0)
   })
 
-  test('同一艘船拖到另一个框会从原框移走', async ({ page }) => {
-    await dragInto(page, '长门', 0)
-    await expect(page.locator('.lock-box').first().locator('.lock-item')).toHaveCount(1)
+  test('筛选有值时箭头变叉，点了恢复全部', async ({ page }) => {
+    await page.getByLabel('按系别筛选').selectOption('德系')
+    await expect(page.locator('.tnode.ship')).toHaveCount(6)
+    await expect(page.getByRole('button', { name: '清除系别筛选' })).toBeVisible()
 
-    // 已贴条的船在列表里不可再拖（draggable=false），所以只能先从框里移除再拖
-    await expect(page.locator(SHIP('长门'))).toHaveAttribute('draggable', 'false')
+    await page.getByRole('button', { name: '清除系别筛选' }).click()
+    await expect(page.getByLabel('按系别筛选')).toHaveValue('')
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+    await expect(page.locator('.tnode.cat')).toHaveCount(22)
+
+    await page.getByLabel('按型号筛选').selectOption('金刚型')
+    await expect(page.locator('.tnode.ship')).toHaveCount(4)
+    await page.getByRole('button', { name: '清除型号筛选' }).click()
+    await expect(page.getByLabel('按型号筛选')).toHaveValue('')
+    await expect(page.locator('.tnode.ship')).toHaveCount(0)
+  })
+
+  test('已贴条的船不可再拖，移除后才能换框', async ({ page }) => {
+    await dragInto(page, '长门', 0)
+    await page.getByLabel('搜索舰船').fill('长门')
+    await expect(leaf(page, '长门')).toHaveAttribute('draggable', 'false')
+
     await page.locator('.lock-x').first().click()
-    await expect(page.locator('.lock-box').first().locator('.lock-item')).toHaveCount(0)
-    await dragInto(page, '长门', 2)
-    await expect(page.locator('.lock-box').nth(2).locator('.lock-item-name')).toHaveText('长门')
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
+    await expect(leaf(page, '长门')).toHaveAttribute('draggable', 'true')
+
+    await leaf(page, '长门').dragTo(box(page, 2))
+    await expect(box(page, 2).locator('.lock-item-name')).toHaveText('长门')
   })
 
   test('localStorage 里的失效记录被丢弃并提示', async ({ page }) => {
@@ -90,7 +173,10 @@ test.describe('锁船规划页（生产构建）', () => {
       localStorage.setItem(
         k,
         JSON.stringify({
-          a: [{ card: '赤城', form: '006' }, { card: '不存在的船', form: '999' }],
+          a: [
+            { card: '赤城', form: '006' },
+            { card: '不存在的船', form: '999' },
+          ],
           b: [{ card: '赤城', form: '006' }],
           c: [],
           d: [],
@@ -100,7 +186,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await page.goto('/?page=lock')
 
     await expect(page.locator('.sub')).toContainText('已忽略 2 条失效记录')
-    await expect(page.locator('.lock-box').first().locator('.lock-item')).toHaveCount(1)
-    await expect(page.locator('.lock-box').nth(1).locator('.lock-item')).toHaveCount(0)
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
+    await expect(box(page, 1).locator('.lock-item')).toHaveCount(0)
   })
 })

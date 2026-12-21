@@ -9,7 +9,9 @@ const CatalogView = isDev ? defineAsyncComponent(() => import('./views/CatalogVi
 type Page = 'catalog' | 'lock'
 
 const initial =
-  isDev && new URLSearchParams(window.location.search).get('page') === 'catalog' ? 'catalog' : 'lock'
+  isDev && new URLSearchParams(window.location.search).get('page') === 'catalog'
+    ? 'catalog'
+    : 'lock'
 const page = ref<Page>(initial)
 
 watch(page, (p) => {
