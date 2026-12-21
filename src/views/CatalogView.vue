@@ -23,7 +23,6 @@ const filters = reactive<FilterState>({
 })
 const view = ref<ViewMode>(url.view ?? 'cards')
 const searchText = ref(filters.text)
-const searchRef = ref<InstanceType<typeof SearchBar> | null>(null)
 const activeIndex = ref(-1)
 
 const applyText = debounce((v: string) => {
@@ -60,14 +59,11 @@ const countText = computed(() =>
 // ---- 状态 -> URL
 watch([filters, view], () => writeUrlState({ ...filters, view: view.value }), { deep: true })
 
-// ---- 键盘：/ 聚焦搜索，Esc 清空，↑↓ 跨卡片移动
+// ---- 键盘：Esc 清空搜索，↑↓ 跨卡片移动
 function onKey(e: KeyboardEvent) {
   const tag = (e.target as HTMLElement | null)?.tagName ?? ''
   const typing = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA'
-  if (e.key === '/' && !typing) {
-    e.preventDefault()
-    searchRef.value?.focus()
-  } else if (e.key === 'Escape') {
+  if (e.key === 'Escape') {
     if (searchText.value || filters.text) onSearch('')
   } else if (!typing && view.value === 'cards' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     const n = hits.value.length
@@ -90,7 +86,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
   <StatsBar :data="shipData" />
 
   <div class="bar">
-    <SearchBar ref="searchRef" :model-value="searchText" @update:model-value="onSearch" />
+    <SearchBar :model-value="searchText" @update:model-value="onSearch" />
     <FilterBar
       :model-value="filters"
       :categories="categoryNames"
