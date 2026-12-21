@@ -7,7 +7,14 @@ async function dragInto(page: Page, ship: string, boxIndex: number) {
   await page.locator(SHIP(ship)).dragTo(page.locator('.lock-box').nth(boxIndex))
 }
 
-test.describe('锁船规划页', () => {
+test.describe('锁船规划页（生产构建）', () => {
+  test('生产构建里没有图鉴验证页签，page=catalog 也进不去', async ({ page }) => {
+    await page.goto('/?page=catalog')
+    await expect(page.locator('.tabs')).toHaveCount(0)
+    await expect(page.locator('.lock-box')).toHaveCount(4)
+    await expect(page.locator('.card')).toHaveCount(0)
+  })
+
   test.beforeEach(async ({ page }) => {
     // 每个用例开头清一次 localStorage（reload 时不再清，否则测不出持久化）
     await page.addInitScript(() => {

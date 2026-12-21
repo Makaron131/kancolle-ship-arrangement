@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('图鉴验证页', () => {
+test.describe('图鉴验证页（仅本地 dev）', () => {
   test('渲染全部 337 张卡', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?page=catalog')
     await expect(page.locator('.card')).toHaveCount(337)
     await expect(page.locator('.count')).toContainText('匹配 337 张卡 / 877 个形态')
   })
 
   test('搜索「赤城」并用下拉切换形态', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?page=catalog')
     await page.getByLabel('搜索舰船').fill('赤城')
 
     await expect(page.locator('.card')).toHaveCount(1)
@@ -24,7 +24,7 @@ test.describe('图鉴验证页', () => {
   })
 
   test('类别树按 类别 -> 系别 -> 型号 展开', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/?page=catalog')
     await page.getByRole('button', { name: '类别树' }).click()
 
     await expect(page.locator('.tree details')).toHaveCount(22)
@@ -36,7 +36,7 @@ test.describe('图鉴验证页', () => {
   })
 
   test('类别筛选走 URL 参数', async ({ page }) => {
-    await page.goto('/?category=' + encodeURIComponent('战舰(BB)'))
+    await page.goto('/?page=catalog&category=' + encodeURIComponent('战舰(BB)'))
     await expect(page.locator('.count')).toContainText('匹配 32 张卡 / 79 个形态')
     await expect(page.locator('.card')).toHaveCount(32)
   })
