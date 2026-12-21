@@ -1,24 +1,45 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import SearchBar from '../components/SearchBar.vue'
-import SeriesClassFilter from '../components/SeriesClassFilter.vue'
+import AppSelect from '../components/AppSelect.vue'
 import ShipTree from '../components/ShipTree.vue'
 import LockBox from '../components/LockBox.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { shipData } from '../generated/shipData'
-import { lockEvents } from '../data/events'
+import { findEvent, lockEvents, type LockEvent } from '../data/events'
 import { useLockStore } from '../composables/useLockStore'
 import { debounce } from '../lib/filter'
 import { boxOfCard, compositeCards } from '../lib/lock'
+import { boxesOf, excludesOf, freesOf, mapRowsOf } from '../lib/eventView'
 import { buildShipTree } from '../lib/shipTree'
 
-const event = lockEvents[0]
+const LAST_EVENT_KEY = 'kc.lock.lastEvent'
+
 const cards = shipData.cards
 const cardBy = new Map(cards.map((c) => [c.card, c]))
-const store = useLockStore(event, cards)
-const { state } = store
 
-const boxLabel = new Map(event.boxes.map((b) => [b.id, b.label]))
+function initialEvent(): LockEvent {
+  const fromUrl = new URLSearchParams(window.location.search).get('event')
+  if (fromUrl) return findEvent(fromUrl)
+  const saved = localStorage.getItem(LAST_EVENT_KEY)
+  return saved ? findEvent(saved) : lockEvents[0]
+}
+
+const store = useLockStore(cards, initialEvent())
+const { state } = store
+const event = store.event
+
+function selectEvent(id: string) {
+  store.event.value = findEvent(id)
+  localStorage.setItem(LAST_EVENT_KEY, id)
+  const url = new URL(window.location.href)
+  url.searchParams.set('event', id)
+  window.history.replaceState(null, '', url)
+}
+
+const boxes = computed(() => boxesOf(event.value))
+const mapRows = computed(() => mapRowsOf(event.value))
+const boxLabel = computed(() => new Map(boxes.value.map((b) => [b.id, b.label])))
 
 // ---- 搜索（150ms 防抖）
 const searchText = ref('')
@@ -33,10 +54,17 @@ function onSearch(v: string) {
 // ---- 系别 / 型号 筛选
 const series = ref('')
 const cls = ref('')
-const seriesOptions = [
-  ...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.series))),
+const toOptions = (allLabel: string, values: string[]) => [
+  { value: '', label: allLabel },
+  ...values.map((v) => ({ value: v, label: v })),
 ]
-const classOptions = [...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.name)))]
+const seriesOptions = toOptions('全部系别', [
+  ...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.series))),
+])
+const classOptions = toOptions('全部型号', [
+  ...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.name))),
+])
+const eventOptions = lockEvents.map((e) => ({ value: e.id, label: e.name }))
 
 const filtering = computed(() => !!query.value.trim() || !!series.value || !!cls.value)
 const built = computed(() =>
@@ -48,17 +76,58 @@ const built = computed(() =>
 )
 
 const treeRef = ref<InstanceType<typeof ShipTree> | null>(null)
+const listBodyRef = ref<HTMLElement | null>(null)
 const allExpanded = ref(false)
 const confirming = ref(false)
+const showMaps = ref(false)
 
 function doClearAll() {
   store.clearAll()
   confirming.value = false
 }
+
+/**
+ * 让列表正好露出「N 整行 + 半行」：能滚动时把滚动区高度按行高裁到半行，
+ * 不依赖固定 px，视口/页头高度怎么变都能提示“下面还有”。
+ */
+function tunePartialRow() {
+  const body = listBodyRef.value
+  if (!body) return
+  body.style.maxHeight = ''
+  const row = body.querySelector<HTMLElement>('.tnode')
+  if (!row) return
+  if (body.scrollHeight <= body.clientHeight) return
+  const rowH = row.getBoundingClientRect().height
+  const pad = 12 // 上下各 6px
+  const n = Math.floor((body.clientHeight - pad) / rowH)
+  // 上内边距 6 + n 整行 + 半行，露出正好半行
+  body.style.maxHeight = 6 + n * rowH + rowH / 2 + 'px'
+}
+
+function lockedLabel(card: string): string | null {
+  const box = boxOfCard(state, card)
+  return box ? (boxLabel.value.get(box) ?? box) : null
+}
+
+function onDropCard(boxId: string, card: string) {
+  const form = cardBy.get(card)?.forms[0]
+  if (form) store.assign(boxId, card, form.id)
+}
+
+watch([built, allExpanded], () => nextTick(tunePartialRow), { flush: 'post' })
+
+const composites = computed(() =>
+  excludesOf(event.value).map((c) => ({
+    ...c,
+    cards: compositeCards(state, c.exclude),
+  })),
+)
+const frees = computed(() => freesOf(event.value))
+
+// ---- 头部高度写进 CSS 变量，左侧 sticky 的 top 跟着它
 const headerRef = ref<HTMLElement | null>(null)
 const barRef = ref<HTMLElement | null>(null)
 
-// 工具栏高度写进 --bar-h，左列 sticky 的 top 跟着它对
 function syncHeights() {
   const bar = barRef.value
   const header = headerRef.value
@@ -68,51 +137,68 @@ function syncHeights() {
   style.setProperty('--top-h', bar.offsetHeight + header.offsetHeight + 'px')
 }
 let observer: ResizeObserver | undefined
-onMounted(() => {
+function relayout() {
   syncHeights()
-  observer = new ResizeObserver(syncHeights)
+  tunePartialRow()
+}
+
+onMounted(() => {
+  relayout()
+  observer = new ResizeObserver(relayout)
   if (barRef.value) observer.observe(barRef.value)
   if (headerRef.value) observer.observe(headerRef.value)
-  window.addEventListener('resize', syncHeights)
+  window.addEventListener('resize', relayout)
 })
 onUnmounted(() => {
   observer?.disconnect()
-  window.removeEventListener('resize', syncHeights)
+  window.removeEventListener('resize', relayout)
 })
-
-function lockedLabel(card: string): string | null {
-  const box = boxOfCard(state, card)
-  return box ? (boxLabel.get(box) ?? box) : null
-}
-
-function onDropCard(boxId: string, card: string) {
-  const form = cardBy.get(card)?.forms[0]
-  if (form) store.assign(boxId, card, form.id)
-}
-
-const composites = computed(() =>
-  event.composites.map((c) => ({
-    id: c.id,
-    label: c.label,
-    maps: c.maps,
-    cards: compositeCards(state, c.exclude),
-    excluded: c.exclude.map((id) => boxLabel.get(id) ?? id),
-  })),
-)
 </script>
 
 <template>
   <header ref="headerRef">
-    <h1>锁船规划 · {{ event.name }}</h1>
+    <h1>锁船规划</h1>
     <div class="sub">
-      {{ event.boxes.length }} 段贴条 · 已分配 {{ store.assignedCount.value }} 艘 ·
+      {{ event.name }} · {{ boxes.length }} 段贴条 · 已分配 {{ store.assignedCount.value }} 艘 ·
       分配结果自动存本地浏览器<template v-if="store.dropped.value">
         · 已忽略 {{ store.dropped.value }} 条失效记录</template
       >
     </div>
   </header>
 
+  <table v-if="showMaps" class="map-table">
+    <thead>
+      <tr>
+        <th>关卡</th>
+        <th>关卡名</th>
+        <th>推荐编成</th>
+        <th>锁船</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="m in mapRows" :key="m.label">
+        <td>{{ m.label }}</td>
+        <td>{{ m.name || '—' }}</td>
+        <td>{{ m.fleet || '—' }}</td>
+        <td>{{ m.lockText }}</td>
+      </tr>
+    </tbody>
+  </table>
+
   <div ref="barRef" class="bar">
+    <span class="event-pick">
+      <span class="event-pick-label">活动</span>
+      <AppSelect
+        size="lg"
+        :model-value="event.id"
+        :options="eventOptions"
+        label="选择活动"
+        @update:model-value="selectEvent"
+      />
+    </span>
+    <button class="btn" @click="showMaps = !showMaps">
+      {{ showMaps ? '收起关卡一览' : '关卡一览' }}
+    </button>
     <span class="count">列表 {{ built.matched }} / {{ cards.length }} 艘</span>
     <template v-if="!confirming">
       <button class="btn" @click="confirming = true">清空全部</button>
@@ -129,20 +215,28 @@ const composites = computed(() =>
       <div class="lock-list-head">
         <SearchBar :model-value="searchText" @update:model-value="onSearch" />
         <div class="lock-list-tools">
-          <SeriesClassFilter
-            :series="series"
-            :cls="cls"
-            :series-options="seriesOptions"
-            :class-options="classOptions"
-            @update:series="series = $event"
-            @update:cls="cls = $event"
+          <AppSelect
+            :model-value="series"
+            :options="seriesOptions"
+            label="按系别筛选"
+            clearable
+            clear-label="清除系别筛选"
+            @update:model-value="series = $event"
+          />
+          <AppSelect
+            :model-value="cls"
+            :options="classOptions"
+            label="按型号筛选"
+            clearable
+            clear-label="清除型号筛选"
+            @update:model-value="cls = $event"
           />
           <button class="btn" @click="treeRef?.toggleAll()">
             {{ allExpanded ? '全部收起' : '全部展开' }}
           </button>
         </div>
       </div>
-      <div class="lock-list-body">
+      <div ref="listBodyRef" class="lock-list-body">
         <ShipTree
           ref="treeRef"
           :tree="built.tree"
@@ -157,10 +251,10 @@ const composites = computed(() =>
     <section class="lock-boards">
       <div class="lock-board">
         <LockBox
-          v-for="box in event.boxes"
+          v-for="box in boxes"
           :key="box.id"
           :box="box"
-          :items="state[box.id]"
+          :items="state[box.id] ?? []"
           :cards="cardBy"
           @drop-card="(card) => onDropCard(box.id, card)"
           @remove="(card) => store.remove(box.id, card)"
@@ -168,7 +262,7 @@ const composites = computed(() =>
         />
       </div>
 
-      <div v-for="c in composites" :key="c.id" class="lock-composite">
+      <div v-for="c in composites" :key="c.label" class="lock-composite">
         <div class="lock-side">
           <span class="lock-label">{{ c.label }}</span>
           <span class="lock-maps">{{ c.maps.join(' · ') }}</span>
@@ -179,7 +273,18 @@ const composites = computed(() =>
             <span v-for="name in c.cards" :key="name" class="chip">{{ name }}</span>
             <span v-if="!c.cards.length" class="muted">还没有贴条，没有可用船</span>
           </div>
-          <div class="lock-note">可用 = 全部已贴条船 − {{ c.excluded.join('、') }} 的船</div>
+          <div class="lock-note">可用 = 全部已贴条船 − {{ c.excludedLabels.join('、') }} 的船</div>
+        </div>
+      </div>
+
+      <div v-for="f in frees" :key="f.label" class="lock-composite">
+        <div class="lock-side">
+          <span class="lock-label">{{ f.label }}</span>
+          <span class="lock-maps">{{ f.maps.join(' · ') }}</span>
+          <span class="lock-count">{{ cards.length }}</span>
+        </div>
+        <div class="lock-body">
+          <div class="lock-note">不锁船：所有船都可以上（{{ cards.length }} 艘）</div>
         </div>
       </div>
     </section>

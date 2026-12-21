@@ -32,12 +32,12 @@ test.describe('锁船规划页（生产构建）', () => {
   })
 
   test('四个贴条框 + 默认全部折叠', async ({ page }) => {
-    await expect(page.locator('.lock-label')).toHaveText([
-      '① E1 · E2',
-      '② E3 · E6',
-      '③ E4',
-      '④ E5',
-      'E7',
+    await expect(page.locator('.lock-label')).toHaveText(['①', '②', '③', '④', 'E7'])
+    await expect(page.locator('.lock-box .lock-maps')).toHaveText([
+      'E1 · E2',
+      'E3 · E6',
+      'E4',
+      'E5',
     ])
     await expect(page.locator('.lock-count')).toHaveText(['0', '0', '0', '0', '0'])
     await expect(page.locator('.lock-composite')).toContainText('还没有贴条')
@@ -133,7 +133,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await dragInto(page, '俾斯麦', 3) // ④
 
     const e7 = page.locator('.lock-composite')
-    await expect(e7).toContainText('− ④ E5 的船')
+    await expect(e7).toContainText('− ④ 的船')
     await expect(e7.locator('.chip')).toHaveText(['长门', '赤城'])
     await expect(e7.locator('.chip', { hasText: '俾斯麦' })).toHaveCount(0)
   })
@@ -180,6 +180,36 @@ test.describe('锁船规划页（生产构建）', () => {
     await page.getByRole('button', { name: '确认清空' }).click()
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '清空全部' })).toBeVisible()
+  })
+
+  test('关卡一览表列出推荐编成与锁船情况', async ({ page }) => {
+    await page.getByRole('button', { name: '关卡一览' }).click()
+    await expect(page.locator('.map-table tbody tr')).toHaveCount(7)
+    await expect(page.locator('.map-table tbody tr').first()).toContainText('E1')
+    await expect(page.locator('.map-table tbody tr').first()).toContainText('①')
+    await expect(page.locator('.map-table tbody tr').last()).toContainText('禁用 ④')
+    await page.getByRole('button', { name: '收起关卡一览' }).click()
+    await expect(page.locator('.map-table')).toHaveCount(0)
+  })
+
+  test('切换活动：框数与自由关跟着变，分配各自独立', async ({ page }) => {
+    await dragInto(page, '长门', 0) // 15 夏的 ① 框
+    await expect(page.locator('.lock-item')).toHaveCount(1)
+
+    await page.getByLabel('选择活动').selectOption('2015autumn')
+    await expect(page.locator('.sub')).toContainText('2015 年秋活')
+    await expect(page.locator('.lock-box')).toHaveCount(2)
+    await expect(page.locator('.lock-box .lock-maps')).toHaveText(['E1 · E2 · E3', 'E4'])
+    await expect(page.locator('.lock-composite')).toContainText('不锁船：所有船都可以上')
+    await expect(page.locator('.lock-item')).toHaveCount(0)
+    await expect(page).toHaveURL(/event=2015autumn/)
+
+    await dragInto(page, '赤城', 1) // 秋活 ② 框
+    await expect(page.locator('.lock-item-name')).toHaveText('赤城')
+
+    await page.getByLabel('选择活动').selectOption('2015summer')
+    await expect(page.locator('.lock-box')).toHaveCount(4)
+    await expect(page.locator('.lock-item-name')).toHaveText('长门')
   })
 
   test('localStorage 里的失效记录被丢弃并提示', async ({ page }) => {

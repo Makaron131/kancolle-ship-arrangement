@@ -1,37 +1,71 @@
-// MVP：活动锁船规则硬编码（后续可换成多活动数据文件）
-export interface LockBoxDef {
+// 活动数据：目前手写，后续可由 build.py 从 wiki 抓取生成
+export interface LockTag {
   id: string
-  /** 框标题，如 E1·E2 */
-  label: string
-  /** 该贴条覆盖的关卡 */
-  maps: string[]
+  /** 展示名，如 '①' 或贴条原名 */
+  name: string
 }
 
-export interface CompositeDef {
+export interface EventMap {
+  /** 活动内唯一，如 'E-1' */
   id: string
+  /** 展示用短名，如 'E1' */
   label: string
-  maps: string[]
-  /** 可用船 = 所有已贴条船 - 这些框里的船 */
-  exclude: string[]
+  /** 关卡名（可选） */
+  name?: string
+  /** 推荐编成文字（可选），如 '2BB4CV'、'2BB4CV + 1CL1CLT4DD（联合舰队）' */
+  fleet?: string
+  lock: { kind: 'lock'; tag: string } | { kind: 'free' } | { kind: 'exclude'; tags: string[] }
 }
 
 export interface LockEvent {
+  /** 同时作为 localStorage 命名空间 */
   id: string
   name: string
-  boxes: LockBoxDef[]
-  composites: CompositeDef[]
+  tags: LockTag[]
+  maps: EventMap[]
 }
+
+const summerMaps: EventMap[] = [
+  { id: 'E-1', label: 'E1', lock: { kind: 'lock', tag: 'a' } },
+  { id: 'E-2', label: 'E2', lock: { kind: 'lock', tag: 'a' } },
+  { id: 'E-3', label: 'E3', lock: { kind: 'lock', tag: 'b' } },
+  { id: 'E-4', label: 'E4', lock: { kind: 'lock', tag: 'c' } },
+  { id: 'E-5', label: 'E5', lock: { kind: 'lock', tag: 'd' } },
+  { id: 'E-6', label: 'E6', lock: { kind: 'lock', tag: 'b' } },
+  { id: 'E-7', label: 'E7', lock: { kind: 'exclude', tags: ['d'] } },
+]
+
+const autumnMaps: EventMap[] = [
+  { id: 'E-1', label: 'E1', lock: { kind: 'lock', tag: 'a' } },
+  { id: 'E-2', label: 'E2', lock: { kind: 'lock', tag: 'a' } },
+  { id: 'E-3', label: 'E3', lock: { kind: 'lock', tag: 'a' } },
+  { id: 'E-4', label: 'E4', lock: { kind: 'lock', tag: 'b' } },
+  { id: 'E-5', label: 'E5', lock: { kind: 'free' } },
+]
 
 export const lockEvents: LockEvent[] = [
   {
     id: '2015summer',
     name: '2015 年夏活 · 反击！第二次SN作战',
-    boxes: [
-      { id: 'a', label: '① E1 · E2', maps: ['E-1', 'E-2'] },
-      { id: 'b', label: '② E3 · E6', maps: ['E-3', 'E-6'] },
-      { id: 'c', label: '③ E4', maps: ['E-4'] },
-      { id: 'd', label: '④ E5', maps: ['E-5'] },
+    tags: [
+      { id: 'a', name: '①' },
+      { id: 'b', name: '②' },
+      { id: 'c', name: '③' },
+      { id: 'd', name: '④' },
     ],
-    composites: [{ id: 'e7', label: 'E7', maps: ['E-7'], exclude: ['d'] }],
+    maps: summerMaps,
+  },
+  {
+    id: '2015autumn',
+    name: '2015 年秋活',
+    tags: [
+      { id: 'a', name: '①' },
+      { id: 'b', name: '②' },
+    ],
+    maps: autumnMaps,
   },
 ]
+
+export function findEvent(id: string): LockEvent {
+  return lockEvents.find((e) => e.id === id) ?? lockEvents[0]
+}

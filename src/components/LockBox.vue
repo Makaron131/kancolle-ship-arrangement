@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { LockBoxDef } from '../data/events'
+import type { BoxView } from '../lib/eventView'
 import type { Assignment } from '../lib/lock'
 import type { Card } from '../types'
 
 const props = defineProps<{
-  box: LockBoxDef
+  box: BoxView
   items: Assignment[]
   cards: Map<string, Card>
 }>()

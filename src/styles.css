@@ -33,6 +33,44 @@ h1 {
   color: var(--mut);
   font-size: 12px;
 }
+.event-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.event-pick-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2328;
+}
+.event-pick .app-select {
+  min-width: 280px;
+}
+.app-select.size-lg .app-select-native {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 28px 7px 10px;
+  background-position: right 10px center;
+}
+.app-select.size-lg .app-select-native:hover {
+  background-color: var(--bg);
+}
+.map-table {
+  margin: 8px 20px 0;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 420px;
+}
+.map-table th,
+.map-table td {
+  border: 1px solid var(--bd);
+  padding: 3px 8px;
+  text-align: left;
+}
+.map-table th {
+  background: var(--bg);
+  font-weight: 600;
+}
 .sub a {
   color: var(--ac);
 }
@@ -266,8 +304,8 @@ main {
   background: #fff;
   border: 1px solid var(--bd);
   border-radius: 8px;
-  /* 16=上内边距+top 偏移，24=右列底部留白；再抬高半行，让末尾类别露出半行提示可滚动 */
-  height: calc(100dvh - var(--top-h) - 26px);
+  /* 16=上内边距+top 偏移，24=右列底部留白；末尾那半行由 JS 按行高算（tunePartialRow） */
+  height: calc(100dvh - var(--top-h) - 40px);
   overflow: hidden;
 }
 .lock-list-head {
@@ -286,16 +324,15 @@ main {
   flex-wrap: wrap;
   align-items: center;
 }
-.lock-list-tools .filter-field {
+.app-select {
   position: relative;
-  display: flex;
-  flex: 1 1 80px;
+  display: inline-flex;
   min-width: 0;
 }
-.lock-list-tools select {
+.app-select-native {
   width: 100%;
   min-width: 0;
-  /* 原生箭头不吃 padding，只能关掉外观自己画 */
+  /* 原生箭头不吃 padding，只能关掉外观自己画（线框 chevron） */
   appearance: none;
   -webkit-appearance: none;
   padding-right: 24px;
@@ -304,12 +341,12 @@ main {
   background-position: right 8px center;
   background-size: 10px 6px;
 }
-.lock-list-tools select.is-set {
+.app-select-native.is-set {
   background-image: none;
   border-color: var(--ac);
   color: var(--ac);
 }
-.filter-clear {
+.app-select-clear {
   position: absolute;
   right: 3px;
   top: 50%;
@@ -324,8 +361,11 @@ main {
   line-height: 1;
   cursor: pointer;
 }
-.filter-clear:hover {
+.app-select-clear:hover {
   color: #7a1a12;
+}
+.lock-list-tools .app-select {
+  flex: 1 1 80px;
 }
 .lock-list-body {
   flex: 1;

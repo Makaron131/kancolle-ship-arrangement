@@ -1,44 +1,51 @@
 import { computed, reactive, ref, watch } from 'vue'
-import type { LockEvent } from '../data/events'
 import type { Card } from '../types'
+import type { LockEvent } from '../data/events'
 import { sanitize, totalAssigned, type Assignments } from '../lib/lock'
 
 const storageKey = (eventId: string) => `kc.lock.${eventId}.v1`
 
 /**
- * 单个活动的锁船分配：存 localStorage，刷新恢复。
+ * 锁船分配：按活动分别存 localStorage（kc.lock.<eventId>.v1），切活动各自恢复。
  * 拖的单位是「船」（卡片），每条记录带一个选用形态 id。
  */
-export function useLockStore(event: LockEvent, cards: Card[]) {
+export function useLockStore(cards: Card[], initialEvent: LockEvent) {
   const validCards = new Set(cards.map((c) => c.card))
   const validForms = new Set(cards.flatMap((c) => c.forms.map((f) => f.id)))
 
+  const event = ref(initialEvent)
   const dropped = ref(0)
-  const state = reactive<Assignments>(load())
+  const state = reactive<Assignments>({})
 
-  function load(): Assignments {
-    let raw: unknown = null
+  function readRaw(eventId: string): unknown {
     try {
-      const s = localStorage.getItem(storageKey(event.id))
-      if (s) raw = JSON.parse(s)
+      const s = localStorage.getItem(storageKey(eventId))
+      return s ? JSON.parse(s) : null
     } catch {
-      raw = null
+      return null
     }
+  }
+
+  function load() {
     const { value, dropped: d } = sanitize(
-      raw,
-      event.boxes.map((b) => b.id),
+      readRaw(event.value.id),
+      event.value.tags.map((t) => t.id),
       validCards,
       validForms,
     )
+    for (const k of Object.keys(state)) delete state[k]
+    Object.assign(state, value)
     dropped.value = d
-    return value
   }
+
+  load()
+  watch(event, load)
 
   watch(
     state,
     (v) => {
       try {
-        localStorage.setItem(storageKey(event.id), JSON.stringify(v))
+        localStorage.setItem(storageKey(event.value.id), JSON.stringify(v))
       } catch {
         /* 存储不可用（隐私模式等）时静默降级为仅内存 */
       }
@@ -53,7 +60,7 @@ export function useLockStore(event: LockEvent, cards: Card[]) {
       const i = list.findIndex((a) => a.card === card)
       if (i >= 0) list.splice(i, 1)
     }
-    const list = state[boxId]
+    const list = state[boxId] ?? (state[boxId] = [])
     const exist = list.find((a) => a.card === card)
     if (exist) exist.form = form
     else list.push({ card, form })
@@ -76,5 +83,5 @@ export function useLockStore(event: LockEvent, cards: Card[]) {
 
   const assignedCount = computed(() => totalAssigned(state))
 
-  return { state, dropped, assignedCount, assign, remove, setForm, clearAll }
+  return { event, state, dropped, assignedCount, assign, remove, setForm, clearAll }
 }

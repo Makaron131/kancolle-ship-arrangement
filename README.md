@@ -70,6 +70,23 @@ tests/e2e/               Playwright：catalog.spec.ts、lock.spec.ts
 .github/workflows/ci.yml 校验 + 自动部署 Pages
 ```
 
+## 活动数据（`src/data/events.ts`）
+
+```ts
+interface LockEvent {
+  id: string // 也是 localStorage 命名空间：kc.lock.<id>.v1
+  name: string
+  tags: LockTag[] // 贴条定义（界面按顺序出框）
+  maps: EventMap[] // 关卡：推荐编成 + 锁船情况
+}
+// 关卡的 lock：
+//   { kind: 'lock', tag }      出击贴条，只能用这批船
+//   { kind: 'free' }           不锁船，全部船可用（15 秋 E5）
+//   { kind: 'exclude', tags }  不锁船，但禁用这些条的船（15 夏 E7）
+```
+
+贴条框、组合关、自由关、关卡一览表都是从 `tags` / `maps` 推导出来的（见 `src/lib/eventView.ts`），现在手写了 15 夏 / 15 秋两个活动，之后可换成 wiki 抓取生成。
+
 ## 数据结构
 
 ```jsonc
