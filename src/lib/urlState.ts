@@ -18,9 +18,10 @@ export function readUrlState(search = window.location.search): Partial<UrlState>
   return out
 }
 
-/** 写回地址栏（replace 不产生历史记录） */
+/** 写回地址栏（replace 不产生历史记录）；不动其它参数（如 page） */
 export function writeUrlState(state: UrlState): void {
-  const p = new URLSearchParams()
+  const p = new URLSearchParams(window.location.search)
+  for (const k of KEYS) p.delete(k)
   for (const k of KEYS) {
     const v = state[k]
     if (v && !(k === 'view' && v === 'cards')) p.set(k, String(v))
