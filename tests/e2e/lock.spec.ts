@@ -352,3 +352,25 @@ test.describe('双形态船', () => {
     await expect(page.locator('.lock-composite .chip')).toHaveText(['千岁', '千岁航'])
   })
 })
+
+test.describe('省略文本的 tooltip', () => {
+  test('长编成被省略时 hover 出全文，没省略就不出', async ({ page }) => {
+    // 2016 春的 E1 编成很长，会被省略号截断
+    await page.goto('/?page=lock&event=2016spring')
+    const hint = page.locator('.lock-hint').first()
+    await expect(hint).toBeVisible()
+    await hint.hover()
+    const tip = page.locator('.tooltip')
+    await expect(tip).toBeVisible()
+    await expect(tip).toContainText('①水打·重：一队 3BB + 2CA + 1CV')
+
+    await page.mouse.move(0, 0)
+    await expect(tip).toHaveCount(0)
+
+    // 2015 夏的编成短，不会被截断 → 不给浮层
+    await page.goto('/?page=lock&event=2015summer')
+    const short = page.locator('.lock-hint').first()
+    await short.hover()
+    await expect(page.locator('.tooltip')).toHaveCount(0)
+  })
+})

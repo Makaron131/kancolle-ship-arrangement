@@ -71,7 +71,8 @@
       "lock": {
         "kind": "lock",
         "tag": "贴条③"
-      }
+      },
+      "fleetNote": "削甲 I 点（空袭）：1CL + 5DD（单舰队），路线 起点→A（对潜）→C→G→I（空袭）"
     },
     {
       "id": "E-6",
@@ -83,7 +84,10 @@
       "lock": {
         "kind": "lock",
         "tag": "贴条④"
-      }
+      },
+      "fleet": "①削甲A（起点1→A 对潜）：一队 4CV + 1CA + 1DD ／ 二队 1CL + 2CA + 3DD；②削甲G（起点2→D→G）：一队 2高速BB + 2CV + 2CA ／ 二队 1CL + 2CA + 3DD；③削甲L（起点3→E→I→K→M→L）：一队 1高速BB + 3CV + 1CA + 1DD ／ 二队 1CL + 1高速BB + 1CA + 3DD；④Boss（起点3→E→I→K→M→L→J→N）：一队 3CV/装母；二队 至少 1 战舰系（固定 M→L）",
+      "route": "起点1→A（对潜）／起点2→D→G／起点3→E→I→K（对潜）→M→L→J（空袭）→N",
+      "fleetNote": "削甲：E6 的 A/G/L 与 E5 的 I 任选两处各 1 次 S 胜 → N 点中枢栖姬受额外航空伤害；四处全做更强"
     },
     {
       "id": "E-7",
@@ -94,7 +98,9 @@
       "asw": false,
       "lock": {
         "kind": "free"
-      }
+      },
+      "fleet": "一队 2高速BB + 2CV + 2CA ／ 二队 1CL + 2CA + 3DD",
+      "fleetNote": "空母兼顾制空与攻击机；二队重巡配三式弹 + 侦察机，驱逐配内火艇 / 战车 / 大发等对陆装；陆航优先集中 Boss"
     }
   ]
 }

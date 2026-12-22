@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import type { BoxView } from '../lib/eventView'
 import type { Form } from '../types'
 import type { Unit } from '../lib/units'
+import AppTooltip from './AppTooltip.vue'
 
 const props = defineProps<{
   box: BoxView
@@ -34,6 +35,13 @@ function formOf(unitKey: string): Form | null {
   return u.forms.find((f) => f.id === id) ?? u.forms[u.forms.length - 1]
 }
 
+/** 该关的编成提示：关卡号 + 关卡名 ｜ 推荐编成（编成类型） */
+function hintOf(d: BoxView['details'][number]): string {
+  const fleet = d.fleet ? ` ｜ ${d.fleet}` : ''
+  const combined = d.combinedText ? `（${d.combinedText}）` : ''
+  return `${d.label} ${d.name}${fleet}${combined}`.trim()
+}
+
 function labelOf(unitKey: string): string {
   return props.units.get(unitKey)?.label ?? unitKey
 }
@@ -55,10 +63,7 @@ function labelOf(unitKey: string): string {
 
     <div class="lock-body">
       <div class="lock-hints">
-        <span v-for="d in box.details" :key="d.label" class="lock-hint">
-          {{ d.label }} {{ d.name }}<template v-if="d.fleet"> ｜ {{ d.fleet }}</template
-          ><template v-if="d.combinedText">（{{ d.combinedText }}）</template>
-        </span>
+        <AppTooltip v-for="d in box.details" :key="d.label" class="lock-hint" :text="hintOf(d)" />
       </div>
       <div v-if="items.length" class="lock-items">
         <div v-for="u in items" :key="u" class="lock-item">
