@@ -1,0 +1,100 @@
+{
+  "id": "2016spring",
+  "time": "2016春",
+  "name": "开设！基地航空队",
+  "start": "2016-05-02",
+  "end": "2016-06-01",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "北太平洋前線海域 · 确保前线制海权！",
+      "difficulty": 7,
+      "combined": true,
+      "fleet": "①水打·重：一队 3BB + 2CA + 1CV ／ 二队 1CL + 5DD；②水打·轻：一队 1BB + 2CA + 1DD + 2CVL ／ 二队 1CL + 1CA/CLT + 4DD",
+      "route": "全高速 + 含 5DD + 二队无 BB → B→D（避一次潜水战）",
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条①"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "北太平洋前線海域 · 设营队登陆吧",
+      "difficulty": 8,
+      "combined": false,
+      "fleet": "推荐 1CL + 1CA/CAV + 1CA/CAV/CVL + 3DD；斩杀 1BB + 1CA/CAV + 1CVL + 1CL + 2DD（BEFG）；轻量 1CL + 3DD（上路 BEHIG）",
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条②"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "北太平洋前线海域 · 在前线建造前线飞机场！",
+      "difficulty": 9,
+      "combined": true,
+      "fleet": "一队 4DD + 2CAV（或 2 高速水母）／ 二队 1CL + 3DD + 2CA（或 2CAV）",
+      "fleetNote": "运输桶 8 + 大发 5；司令部只有霞改二能装",
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条②"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "北太平洋前线海域 · 前进！基地航空队",
+      "difficulty": 10,
+      "combined": true,
+      "fleet": "最短路线（全高速）：一队 2BB + 4CV ／ 二队 1BB + 2CLT；另一说 一队 1BB、二队 CLT ≤1",
+      "fleetNote": "基地航空队 4 战机集中 I 点",
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条①"
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "北太平洋深海中枢泊地沖 · 拉包尔航空歼灭战",
+      "difficulty": 13,
+      "combined": false,
+      "fleet": "3DD + ≤2BB 走下路（至少 1BBV/CAV，带 2DD 避第三波空袭）；1BB + 2CVL/2CVB 走中央",
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条③"
+      }
+    },
+    {
+      "id": "E-6",
+      "label": "E6",
+      "name": "北太平洋深海中枢泊地沖 · 友军港口夺回战",
+      "difficulty": 12,
+      "combined": true,
+      "asw": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "贴条④"
+      }
+    },
+    {
+      "id": "E-7",
+      "label": "E7",
+      "name": "北太平洋戦域 · 劈涛斩浪！",
+      "difficulty": 15,
+      "combined": true,
+      "asw": false,
+      "lock": {
+        "kind": "free"
+      }
+    }
+  ]
+}

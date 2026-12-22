@@ -8,8 +8,7 @@
     {
       "id": "E-1",
       "label": "E1",
-      "name": "肖特兰海面",
-      "opName": "发动准备，第二次SN作战！",
+      "name": "肖特兰海面 · 发动准备，第二次SN作战！",
       "difficulty": 7,
       "combined": false,
       "fleet": "1CL 2DD 2BB 1CVL",
@@ -22,8 +21,7 @@
     {
       "id": "E-2",
       "label": "E2",
-      "name": "所罗门海",
-      "opName": "联合舰队，向所罗门海开进！",
+      "name": "所罗门海 · 联合舰队，向所罗门海开进！",
       "difficulty": 9,
       "combined": true,
       "fleet": "1队 2BB 2CA 2CVL ／ 2队 1CL 3DD 1CA 1CLT",
@@ -35,8 +33,7 @@
     {
       "id": "E-3",
       "label": "E3",
-      "name": "南太平洋海域",
-      "opName": "激突！第二次南太平洋海战",
+      "name": "南太平洋海域 · 激突！第二次南太平洋海战",
       "difficulty": 12,
       "combined": true,
       "fleet": "1队 2BB 1CAV 1CVL 2CV ／ 2队 1CL 2DD 2CA 1CLT",
@@ -49,8 +46,7 @@
     {
       "id": "E-4",
       "label": "E4",
-      "name": "铁底海峡",
-      "opName": "海峡突入！消灭敌方飞机场！",
+      "name": "铁底海峡 · 海峡突入！消灭敌方飞机场！",
       "difficulty": 13,
       "combined": false,
       "fleet": "2BB 1CV 3CA",
@@ -63,8 +59,7 @@
     {
       "id": "E-5",
       "label": "E5",
-      "name": "西方海域战线 咖喱洋",
-      "opName": "奋战！西部方面派遣舰队",
+      "name": "西方海域战线 咖喱洋 · 奋战！西部方面派遣舰队",
       "difficulty": 13,
       "combined": false,
       "fleet": "1CVL 1CAV 2DD 2BB",
@@ -77,8 +72,7 @@
     {
       "id": "E-6",
       "label": "E6",
-      "name": "所罗门海东部海域",
-      "opName": "反攻作战！开进FS方面",
+      "name": "所罗门海东部海域 · 反攻作战！开进FS方面",
       "difficulty": 14,
       "combined": true,
       "fleet": "1队 2BB 4CV ／ 2队 1BB 2CA 1CL 2DD",
@@ -90,8 +84,7 @@
     {
       "id": "E-7",
       "label": "E7",
-      "name": "FS方面海域",
-      "opName": "FS作战",
+      "name": "FS方面海域 · FS作战",
       "difficulty": 15,
       "combined": true,
       "fleet": "1队 2BB 4CV ／ 2队 1CL 2DD 1BB 2CA",

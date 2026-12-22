@@ -1,16 +1,15 @@
 // 活动数据：2015 夏起逐个从 wiki 解析，落在 src/data/events/*.json
 import summer2015 from './events/2015summer.json'
 import winter2016 from './events/2016winter.json'
+import spring2016 from './events/2016spring.json'
 
 export interface EventMap {
   /** 活动内唯一，如 'E-1' */
   id: string
   /** 展示用短名，如 'E1' */
   label: string
-  /** 关卡名（海域译名） */
+  /** 关卡名：海域译名 + 作战名合成一条 */
   name?: string
-  /** 作战名 */
-  opName?: string
   /** 难度星数 */
   difficulty?: number
   /** 是否联合舰队（两队出击） */
@@ -57,6 +56,7 @@ export const lockEvents: LockEvent[] = [
   summer2015 as LockEvent,
   autumn2015,
   winter2016 as LockEvent,
+  spring2016 as LockEvent,
 ]
 
 export function findEvent(id: string): LockEvent {

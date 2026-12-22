@@ -34,7 +34,6 @@ export interface FreeView {
 export interface MapRow {
   label: string
   name: string
-  opName: string
   fleet: string
   fleetNote: string
   route: string
@@ -100,7 +99,6 @@ export function mapRowsOf(event: LockEvent): MapRow[] {
   return event.maps.map((m) => ({
     label: m.label,
     name: m.name ?? '',
-    opName: m.opName ?? '',
     fleet: m.fleet ?? '',
     fleetNote: m.fleetNote ?? '',
     route: m.route ?? '',

@@ -4,11 +4,18 @@ const STORAGE_KEY = 'kc.lock.2015summer.v2'
 const leaf = (page: Page, ship: string) => page.locator('.tnode.ship', { hasText: ship }).first()
 const box = (page: Page, i: number) => page.locator('.lock-box').nth(i)
 
-async function dragInto(page: Page, ship: string, boxIndex: number) {
-  await page.getByLabel('搜索舰船').fill(ship)
+// 关卡一览展开后贴条框会被推到视口外，先把目标滚进视口再拖（否则拖拽中滚动会打断 drag）
+async function dragToBox(page: Page, ship: string, boxIndex: number) {
+  const target = box(page, boxIndex)
+  await target.scrollIntoViewIfNeeded()
   const l = leaf(page, ship)
   await expect(l).toBeVisible()
-  await l.dragTo(box(page, boxIndex))
+  await l.dragTo(target)
+}
+
+async function dragInto(page: Page, ship: string, boxIndex: number) {
+  await page.getByLabel('搜索舰船').fill(ship)
+  await dragToBox(page, ship, boxIndex)
   await page.getByLabel('搜索舰船').fill('')
 }
 
@@ -175,7 +182,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
     await expect(leaf(page, '长门')).toHaveAttribute('draggable', 'true')
 
-    await leaf(page, '长门').dragTo(box(page, 2))
+    await dragToBox(page, '长门', 2)
     await expect(box(page, 2).locator('.lock-item-name')).toHaveText('长门')
   })
 

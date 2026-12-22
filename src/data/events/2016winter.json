@@ -8,8 +8,7 @@
     {
       "id": "E-1",
       "label": "E1",
-      "name": "カンパン湾",
-      "opName": "“礼号作战”准备！",
+      "name": "カンパン湾 · “礼号作战”准备！",
       "difficulty": 6,
       "combined": false,
       "fleet": "1BBV + 1CVL + CL/DD",
@@ -23,7 +22,6 @@
       "id": "E-2",
       "label": "E2",
       "name": "出击 礼号作战",
-      "opName": "出击 礼号作战",
       "difficulty": 6,
       "combined": false,
       "fleet": "3DD 1CL 2CA",

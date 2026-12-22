@@ -81,6 +81,31 @@ describe('2016 冬（礼号作战）', () => {
   })
 })
 
+describe('2016 春（开设！基地航空队）', () => {
+  const spring = findEvent('2016spring')
+
+  it('贴条框按关卡顺序生成，E7 是自由关', () => {
+    const boxes = boxesOf(spring)
+    expect(boxes.map((b) => b.label)).toEqual(['贴条①', '贴条②', '贴条③', '贴条④'])
+    expect(boxes.map((b) => b.maps)).toEqual([['E1', 'E4'], ['E2', 'E3'], ['E5'], ['E6']])
+    expect(freesOf(spring).map((f) => f.label)).toEqual(['E7'])
+  })
+
+  it('联合舰队与反潜标记', () => {
+    const rows = mapRowsOf(spring)
+    expect(rows.map((r) => r.combinedText)).toEqual([
+      '联合舰队',
+      '单舰队',
+      '联合舰队',
+      '联合舰队',
+      '单舰队',
+      '联合舰队',
+      '联合舰队',
+    ])
+    expect(rows.map((r) => r.aswText)).toEqual(['否', '否', '否', '否', '否', '否', '否'])
+  })
+})
+
 describe('mapRowsOf', () => {
   it('锁船文案', () => {
     expect(mapRowsOf(summer).map((r) => r.lockText)).toEqual([
