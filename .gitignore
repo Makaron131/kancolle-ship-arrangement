@@ -10,3 +10,6 @@ blob-report/
 .DS_Store
 AGENTS.md
 .tmp-img/
+
+# 知识库：只给我们自己查阅用，不进项目
+docs/kb/
