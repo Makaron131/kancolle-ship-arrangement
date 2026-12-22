@@ -1,8 +1,10 @@
 import type { CategoryNode, Card, Form } from '../types'
+import { defaultFormOfUnit, type Unit } from './units'
 
 export interface TreeShip {
+  unit: Unit
   card: Card
-  /** 该类别下的形态（用于显示头像/名字） */
+  /** 要展示的形态（当前形态 / 默认形态，用于头像和名字） */
   form: Form
   series: string
   class: string
@@ -42,34 +44,35 @@ function numOf(id: string): number {
  */
 export function buildShipTree(
   categories: CategoryNode[],
-  cards: Card[],
+  units: Unit[],
   filter: ShipFilter = {},
+  /** 当前选中形态 id（默认形态 / 用户选择），用来决定头像和名字 */
+  prefFormId?: (unitKey: string) => string | undefined,
 ): { tree: TreeCategory[]; matched: number } {
   const q = (filter.query ?? '').trim().toLowerCase()
   const series = filter.series ?? ''
   const cls = filter.class ?? ''
 
-  const cardsByQuery = q ? cards.filter((c) => cardSearchText(c).includes(q)) : cards
-
-  const tree: TreeCategory[] = []
   const matchedCards = new Set<string>()
+  const tree: TreeCategory[] = []
   for (const cat of categories) {
-    const seen = new Set<string>()
-    const ships: TreeShip[] = []
-    for (const card of cardsByQuery) {
-      for (const form of card.forms) {
-        if (form.category !== cat.name) continue
-        if (series && form.series !== series) continue
-        if (cls && form.class !== cls) continue
-        if (seen.has(card.card)) continue
-        seen.add(card.card)
-        matchedCards.add(card.card)
-        ships.push({ card, form, series: form.series, class: form.class })
-      }
+    const rows: { ship: TreeShip; sort: number }[] = []
+    for (const unit of units) {
+      const pref = prefFormId?.(unit.key)
+      const form = (pref && unit.forms.find((f) => f.id === pref)) || defaultFormOfUnit(unit)
+      if (!form || form.category !== cat.name) continue
+      if (series && form.series !== series) continue
+      if (cls && form.class !== cls) continue
+      if (q && !cardSearchText(unit.card).includes(q)) continue
+      matchedCards.add(unit.card.card)
+      rows.push({
+        ship: { unit, card: unit.card, form, series: form.series, class: form.class },
+        sort: numOf(unit.forms[0].id),
+      })
     }
-    if (!ships.length) continue
-    ships.sort((a, b) => numOf(a.form.id) - numOf(b.form.id))
-    tree.push({ name: cat.name, count: ships.length, ships })
+    if (!rows.length) continue
+    rows.sort((a, b) => a.sort - b.sort)
+    tree.push({ name: cat.name, count: rows.length, ships: rows.map((r) => r.ship) })
   }
   return { tree, matched: matchedCards.size }
 }

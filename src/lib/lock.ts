@@ -1,19 +1,15 @@
 // 锁船分配的纯逻辑（可单测）
-export interface Assignment {
-  /** 卡片名（wiki 原船页）= 锁船的最小单位，改/改二不算另一艘船 */
-  card: string
-  /** 该船选用的形态 id */
-  form: string
-}
+/**
+ * 框 id → 该框里的 unit key（见 lib/units：普通船=船名，双形态船=船名#组）。
+ * 形态不进分配：展示哪个形态只看全局映射 kc.formPref.v1。
+ */
+export type Assignments = Record<string, string[]>
 
-export type Assignments = Record<string, Assignment[]>
-
-/** 读回来的数据做清洗：未知框/未知船/重复船/未知形态都丢掉 */
+/** 读回来的数据做清洗：未知框/未知 unit/重复 unit 都丢掉 */
 export function sanitize(
   raw: unknown,
   boxIds: string[],
-  validCards: Set<string>,
-  validForms: Set<string>,
+  validUnits: Set<string>,
 ): { value: Assignments; dropped: number } {
   const value: Assignments = {}
   for (const id of boxIds) value[id] = []
@@ -24,37 +20,32 @@ export function sanitize(
     const list = (raw as Assignments)[id]
     if (!Array.isArray(list)) continue
     for (const item of list) {
-      if (!item || typeof item !== 'object') {
+      const unit = typeof item === 'string' ? item : ''
+      if (!unit || !validUnits.has(unit) || seen.has(unit)) {
         dropped++
         continue
       }
-      const card = String(item.card ?? '')
-      const form = String(item.form ?? '')
-      if (!validCards.has(card) || !validForms.has(form) || seen.has(card)) {
-        dropped++
-        continue
-      }
-      seen.add(card)
-      value[id].push({ card, form })
+      seen.add(unit)
+      value[id].push(unit)
     }
   }
   return { value, dropped }
 }
 
-/** 这张船现在在哪个框 */
-export function boxOfCard(assignments: Assignments, card: string): string | null {
+/** 这个 unit 现在在哪个框 */
+export function boxOfUnit(assignments: Assignments, unit: string): string | null {
   for (const [boxId, list] of Object.entries(assignments)) {
-    if (list.some((a) => a.card === card)) return boxId
+    if (list.includes(unit)) return boxId
   }
   return null
 }
 
-/** 组合关可用船 = 所有已贴条船 - exclude 框里的船 */
-export function compositeCards(assignments: Assignments, exclude: string[]): string[] {
+/** 组合关可用 unit = 所有已贴条的 unit - exclude 框里的 unit（按 unit 列，不按船合并） */
+export function compositeUnits(assignments: Assignments, exclude: string[]): string[] {
   const out: string[] = []
   for (const [boxId, list] of Object.entries(assignments)) {
     if (exclude.includes(boxId)) continue
-    for (const a of list) if (!out.includes(a.card)) out.push(a.card)
+    for (const unit of list) if (!out.includes(unit)) out.push(unit)
   }
   return out
 }

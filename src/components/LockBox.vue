@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { BoxView } from '../lib/eventView'
-import type { Assignment } from '../lib/lock'
-import type { Card } from '../types'
+import type { Form } from '../types'
+import type { Unit } from '../lib/units'
 
 const props = defineProps<{
   box: BoxView
-  items: Assignment[]
-  cards: Map<string, Card>
+  /** 该框里的 unit key */
+  items: string[]
+  units: Map<string, Unit>
+  /** 该 unit 当前展示的形态 id（全局映射 / 默认形态） */
+  formIdOf: (unit: string) => string | undefined
 }>()
 
 const emit = defineEmits<{
@@ -24,10 +27,15 @@ function onDrop(e: DragEvent) {
   if (card) emit('dropCard', card)
 }
 
-function formOf(a: Assignment) {
-  const card = props.cards.get(a.card)
-  if (!card) return null
-  return card.forms.find((f) => f.id === a.form) ?? card.forms[0]
+function formOf(unitKey: string): Form | null {
+  const u = props.units.get(unitKey)
+  if (!u?.forms.length) return null
+  const id = props.formIdOf(unitKey)
+  return u.forms.find((f) => f.id === id) ?? u.forms[u.forms.length - 1]
+}
+
+function labelOf(unitKey: string): string {
+  return props.units.get(unitKey)?.label ?? unitKey
 }
 </script>
 
@@ -53,29 +61,29 @@ function formOf(a: Assignment) {
         </span>
       </div>
       <div v-if="items.length" class="lock-items">
-        <div v-for="a in items" :key="a.card" class="lock-item">
+        <div v-for="u in items" :key="u" class="lock-item">
           <img
-            v-if="formOf(a)?.img"
+            v-if="formOf(u)?.img"
             class="banner sm"
-            :src="formOf(a)!.img!"
-            :alt="a.card"
+            :src="formOf(u)!.img!"
+            :alt="labelOf(u)"
             width="160"
             height="40"
             loading="lazy"
           />
-          <span class="lock-item-name">{{ a.card }}</span>
+          <span class="lock-item-name">{{ labelOf(u) }}</span>
           <select
-            v-if="(cards.get(a.card)?.forms.length ?? 0) > 1"
+            v-if="(units.get(u)?.forms.length ?? 0) > 1"
             class="lock-form"
-            :value="a.form"
-            :aria-label="`${a.card} 的形态`"
-            @change="emit('form', a.card, ($event.target as HTMLSelectElement).value)"
+            :value="formOf(u)?.id"
+            :aria-label="`${labelOf(u)} 的形态`"
+            @change="emit('form', u, ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="f in cards.get(a.card)?.forms ?? []" :key="f.id" :value="f.id">
+            <option v-for="f in units.get(u)?.forms ?? []" :key="f.id" :value="f.id">
               {{ f.name }}
             </option>
           </select>
-          <button class="lock-x" :aria-label="`移除 ${a.card}`" @click="emit('remove', a.card)">
+          <button class="lock-x" :aria-label="`移除 ${labelOf(u)}`" @click="emit('remove', u)">
             ×
           </button>
         </div>

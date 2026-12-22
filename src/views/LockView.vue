@@ -9,14 +9,16 @@ import { shipData } from '../generated/shipData'
 import { findEvent, lockEvents, type LockEvent } from '../data/events'
 import { useLockStore } from '../composables/useLockStore'
 import { debounce } from '../lib/filter'
-import { boxOfCard, compositeCards } from '../lib/lock'
+import { boxOfUnit, compositeUnits } from '../lib/lock'
+import { buildUnits } from '../lib/units'
 import { boxesOf, excludesOf, freesOf, mapRowsOf } from '../lib/eventView'
 import { buildShipTree } from '../lib/shipTree'
 
 const LAST_EVENT_KEY = 'kc.lock.lastEvent'
 
 const cards = shipData.cards
-const cardBy = new Map(cards.map((c) => [c.card, c]))
+const units = buildUnits(cards)
+const unitBy = new Map(units.map((u) => [u.key, u]))
 
 function initialEvent(): LockEvent {
   const fromUrl = new URLSearchParams(window.location.search).get('event')
@@ -25,7 +27,7 @@ function initialEvent(): LockEvent {
   return saved ? findEvent(saved) : lockEvents[0]
 }
 
-const store = useLockStore(cards, initialEvent())
+const store = useLockStore(units, initialEvent())
 const { state } = store
 const event = store.event
 
@@ -71,11 +73,12 @@ const eventOptions = lockEvents.map((e) => ({
 
 const filtering = computed(() => !!query.value.trim() || !!series.value || !!cls.value)
 const built = computed(() =>
-  buildShipTree(shipData.categories, cards, {
-    query: query.value,
-    series: series.value,
-    class: cls.value,
-  }),
+  buildShipTree(
+    shipData.categories,
+    units,
+    { query: query.value, series: series.value, class: cls.value },
+    (unit) => store.defaultForm(unit),
+  ),
 )
 
 const treeRef = ref<InstanceType<typeof ShipTree> | null>(null)
@@ -107,14 +110,13 @@ function tunePartialRow() {
   body.style.maxHeight = 6 + n * rowH + rowH / 2 + 'px'
 }
 
-function lockedLabel(card: string): string | null {
-  const box = boxOfCard(state, card)
+function lockedLabel(unit: string): string | null {
+  const box = boxOfUnit(state, unit)
   return box ? (boxLabel.value.get(box) ?? box) : null
 }
 
-function onDropCard(boxId: string, card: string) {
-  const form = cardBy.get(card)?.forms[0]
-  if (form) store.assign(boxId, card, form.id)
+function onDropCard(boxId: string, unit: string) {
+  store.assign(boxId, unit)
 }
 
 watch([built, allExpanded], () => nextTick(tunePartialRow), { flush: 'post' })
@@ -122,7 +124,7 @@ watch([built, allExpanded], () => nextTick(tunePartialRow), { flush: 'post' })
 const composites = computed(() =>
   excludesOf(event.value).map((c) => ({
     ...c,
-    cards: compositeCards(state, c.exclude),
+    cards: compositeUnits(state, c.exclude).map((u) => unitBy.get(u)?.label ?? u),
   })),
 )
 const frees = computed(() => freesOf(event.value))
@@ -269,10 +271,11 @@ onUnmounted(() => {
           :key="box.id"
           :box="box"
           :items="state[box.id] ?? []"
-          :cards="cardBy"
-          @drop-card="(card) => onDropCard(box.id, card)"
-          @remove="(card) => store.remove(box.id, card)"
-          @form="(card, form) => store.setForm(box.id, card, form)"
+          :units="unitBy"
+          :form-id-of="store.defaultForm"
+          @drop-card="(unit) => onDropCard(box.id, unit)"
+          @remove="(unit) => store.remove(box.id, unit)"
+          @form="(unit, form) => store.setForm(unit, form)"
         />
       </div>
 

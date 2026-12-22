@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-const STORAGE_KEY = 'kc.lock.2015summer.v2'
+const STORAGE_KEY = 'kc.lock.2015summer.v4'
 const leaf = (page: Page, ship: string) => page.locator('.tnode.ship', { hasText: ship }).first()
 const box = (page: Page, i: number) => page.locator('.lock-box').nth(i)
 
@@ -63,8 +63,8 @@ test.describe('锁船规划页（生产构建）', () => {
 
   test('全部展开 / 全部收起（面板内切换按钮）', async ({ page }) => {
     await page.getByRole('button', { name: '全部展开' }).click()
-    // 跨类别的船（大和 / 扶桑 / 千岁…）会在多个类别里各出现一次，所以船行数 > 337
-    await expect(page.locator('.tnode.ship')).toHaveCount(372)
+    // 337 艘 + 4 条双形态条目（千岁/千代田/大鲸/U-511）
+    await expect(page.locator('.tnode.ship')).toHaveCount(341)
 
     await page.getByRole('button', { name: '全部收起' }).click()
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
@@ -100,7 +100,7 @@ test.describe('锁船规划页（生产构建）', () => {
 
   test('按系别 / 型号筛选', async ({ page }) => {
     await page.getByLabel('按系别筛选').selectOption('德系')
-    await expect(page.locator('.tnode.ship')).toHaveCount(6)
+    await expect(page.locator('.tnode.ship')).toHaveCount(7)
     await expect(page.locator('.count')).toContainText('列表 6 / 337 艘')
 
     await page.getByLabel('按系别筛选').selectOption('')
@@ -116,6 +116,8 @@ test.describe('锁船规划页（生产构建）', () => {
   test('把「长门」拖进「初动作战」框：计数、置灰、写 localStorage', async ({ page }) => {
     await dragInto(page, '长门', 0)
 
+    // 默认形态 = 改二（forms 最后一条）
+    await expect(box(page, 0).locator('.lock-form')).toHaveValue('341')
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
     await expect(box(page, 0).locator('.lock-item-name')).toHaveText('长门')
     await expect(page.locator('.lock-count').first()).toHaveText('1')
@@ -123,7 +125,7 @@ test.describe('锁船规划页（生产构建）', () => {
 
     const saved = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)
     expect(JSON.parse(saved!)).toEqual({
-      初动作战: [{ card: '长门', form: '001' }],
+      初动作战: ['长门'],
       机动部队: [],
       挺身部队: [],
       西部方面: [],
@@ -158,7 +160,7 @@ test.describe('锁船规划页（生产构建）', () => {
 
   test('筛选有值时箭头变叉，点了恢复全部', async ({ page }) => {
     await page.getByLabel('按系别筛选').selectOption('德系')
-    await expect(page.locator('.tnode.ship')).toHaveCount(6)
+    await expect(page.locator('.tnode.ship')).toHaveCount(7)
     await expect(page.getByRole('button', { name: '清除系别筛选' })).toBeVisible()
 
     await page.getByRole('button', { name: '清除系别筛选' }).click()
@@ -251,11 +253,8 @@ test.describe('锁船规划页（生产构建）', () => {
       localStorage.setItem(
         k,
         JSON.stringify({
-          初动作战: [
-            { card: '赤城', form: '006' },
-            { card: '不存在的船', form: '999' },
-          ],
-          机动部队: [{ card: '赤城', form: '006' }],
+          初动作战: ['赤城', '不存在的船'],
+          机动部队: ['赤城'],
           挺身部队: [],
           西部方面: [],
         }),
@@ -266,5 +265,90 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.sub')).toContainText('已忽略 2 条失效记录')
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
     await expect(box(page, 1).locator('.lock-item')).toHaveCount(0)
+  })
+})
+
+test.describe('形态默认与记忆', () => {
+  test('默认选最新形态，手动改过之后记住', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock')
+
+    await dragInto(page, '长门', 0)
+    await expect(box(page, 0).locator('.lock-form')).toHaveValue('341') // 长门改二
+
+    // 列表里的名字和头像也跟着当前形态走
+    await page.getByLabel('搜索舰船').fill('长门')
+    await expect(page.locator('.tnode.ship .tnode-label').first()).toHaveText('长门改二')
+    await expect(page.locator('.tnode.ship img.banner').first()).toHaveAttribute('src', /341\.png$/)
+
+    // 手动改成初始形态 → 记住
+    await box(page, 0).locator('.lock-form').selectOption('001')
+    await expect(box(page, 0).locator('.lock-form')).toHaveValue('001')
+    await expect(page.locator('.tnode.ship .tnode-label').first()).toHaveText('长门')
+    await expect(page.locator('.tnode.ship img.banner').first()).toHaveAttribute('src', /001\.png$/)
+    const pref = await page.evaluate(() => localStorage.getItem('kc.formPref.v1'))
+    expect(JSON.parse(pref!)).toEqual({ 长门: '001' })
+
+    // 移除后再拖进来，用记住的形态
+    await page.locator('.lock-x').first().click()
+    await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
+    await dragInto(page, '长门', 0)
+    await expect(box(page, 0).locator('.lock-form')).toHaveValue('001')
+  })
+})
+
+test.describe('形态偏好在活动之间共用', () => {
+  test('15 夏改的形态，切到 2016 春照样生效', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock')
+
+    await dragInto(page, '长门', 0)
+    await box(page, 0).locator('.lock-form').selectOption('001') // 手动改成初始形态
+
+    await page.getByLabel('选择活动').selectOption('2016spring')
+    await page.getByLabel('搜索舰船').fill('长门')
+    await expect(page.locator('.tnode.ship .tnode-label').first()).toHaveText('长门')
+  })
+})
+
+test.describe('双形态船', () => {
+  test('千岁拆成两条 unit，可分别贴到不同框', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock')
+    await page.getByLabel('搜索舰船').fill('千岁')
+
+    // 「千岁」还会命中同型的千代田，一共 4 条 unit
+    const rows = page.locator('.tnode.ship')
+    await expect(rows).toHaveCount(4)
+    // 类别顺序：轻空母(CVL) 在前，水上机母舰(AV) 在后
+    await expect(page.locator('.tnode.ship .tnode-label')).toHaveText([
+      '千岁航改二',
+      '千代田航改二',
+      '千岁甲',
+      '千代田甲',
+    ])
+
+    await box(page, 1).scrollIntoViewIfNeeded()
+    await rows.nth(2).dragTo(box(page, 0)) // 千岁甲（水母）
+    await rows.nth(0).dragTo(box(page, 1)) // 千岁航改二（轻母）
+
+    await expect(box(page, 0).locator('.lock-item-name')).toHaveText('千岁')
+    await expect(box(page, 1).locator('.lock-item-name')).toHaveText('千岁航')
+    await expect(page.locator('.lock-composite .chip')).toHaveText(['千岁', '千岁航'])
   })
 })

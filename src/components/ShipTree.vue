@@ -5,7 +5,7 @@ import type { TreeCategory, TreeShip } from '../lib/shipTree'
 const props = defineProps<{
   tree: TreeCategory[]
   /** 已贴条返回框标题，未贴条返回 null */
-  lockedLabel: (card: string) => string | null
+  lockedLabel: (unit: string) => string | null
   /** 是否有筛选生效：生效时自动展开命中的类别 */
   filtering: boolean
 }>()
@@ -43,9 +43,9 @@ const rows = computed<Row[]>(() => {
     if (!open) continue
     for (const ship of c.ships) {
       out.push({
-        key: `s|${c.name}|${ship.card.card}`,
+        key: `s|${c.name}|${ship.unit.key}`,
         kind: 'ship',
-        label: ship.card.card,
+        label: ship.form.name,
         count: 0,
         open: false,
         ship,
@@ -54,6 +54,11 @@ const rows = computed<Row[]>(() => {
   }
   return out
 })
+
+/** 贴条状态按「船」查（label 现在是形态名，不是船名） */
+function lockedOf(row: Row): string | null {
+  return row.kind === 'ship' && row.ship ? props.lockedLabel(row.ship.unit.key) : null
+}
 
 function toggle(row: Row) {
   if (row.kind !== 'cat') return
@@ -75,7 +80,7 @@ function toggleAll() {
 defineExpose({ expandAll, collapseAll, toggleAll })
 
 function onDragStart(e: DragEvent, ship: TreeShip) {
-  e.dataTransfer?.setData('text/plain', ship.card.card)
+  e.dataTransfer?.setData('text/plain', ship.unit.key)
   if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
 }
 
@@ -118,14 +123,10 @@ function onKeydown(e: KeyboardEvent) {
       v-for="(row, i) in rows"
       :key="row.key"
       class="tnode"
-      :class="[
-        row.kind,
-        { focus: i === focusIndex },
-        { locked: row.kind === 'ship' && !!lockedLabel(row.label) },
-      ]"
+      :class="[row.kind, { focus: i === focusIndex }, { locked: !!lockedOf(row) }]"
       :role="'treeitem'"
       :aria-expanded="row.kind === 'cat' ? row.open : undefined"
-      :draggable="row.kind === 'ship' && !lockedLabel(row.label)"
+      :draggable="row.kind === 'ship' && !lockedOf(row)"
       @click="toggle(row)"
       @dragstart="row.ship && onDragStart($event, row.ship)"
     >
@@ -144,7 +145,7 @@ function onKeydown(e: KeyboardEvent) {
         <div v-else class="noimg sm">无头像</div>
         <span class="tnode-label">{{ row.label }}</span>
         <span class="tnode-meta">{{ row.ship.class }} · {{ row.ship.series }}</span>
-        <span v-if="lockedLabel(row.label)" class="tag">{{ lockedLabel(row.label) }}</span>
+        <span v-if="lockedOf(row)" class="tag">{{ lockedOf(row) }}</span>
       </template>
       <template v-else>
         <span class="tnode-label">{{ row.label }}</span>
