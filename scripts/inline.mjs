@@ -27,6 +27,9 @@ html = html.replace(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_m,
 mkdirSync(OUT, { recursive: true })
 writeFileSync(join(OUT, 'index.html'), html)
 if (existsSync(join(SRC, 'img'))) cpSync(join(SRC, 'img'), join(OUT, 'img'), { recursive: true })
+for (const f of ['favicon.png', 'apple-touch-icon.png']) {
+  if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(OUT, f))
+}
 
 const size = (html.length / 1024).toFixed(0)
 console.log(`dist-single/index.html 已生成（${size} KB 内联 + img/ 目录）`)
