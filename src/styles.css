@@ -485,6 +485,44 @@ main {
   max-height: 50vh;
   overflow: auto;
 }
+.lock-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 一个类别占一整块：标签在左（与第一行等高、居中），船项在右、可换行 */
+.lock-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.lock-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lock-group-title {
+  font-size: 12px;
+  color: var(--mut);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bd) 45%, transparent);
+  /* 类别标签只占一行，保持自身高度；用 margin-top 与 40px 的第一行船项垂直居中 */
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+.lock-group-count {
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--bd);
+}
 .lock-items {
   display: flex;
   flex-wrap: wrap;

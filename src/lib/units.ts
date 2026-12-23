@@ -44,3 +44,47 @@ export function buildUnits(cards: Card[]): Unit[] {
 export function defaultFormOfUnit(unit: Unit): Form | undefined {
   return unit.forms[unit.forms.length - 1]
 }
+
+function numOf(id: string): number {
+  const m = /^(\d+)/.exec(id)
+  return m ? Number(m[1]) : 9999
+}
+
+export interface UnitGroup {
+  /** 类别名；不分组的单组为 '' */
+  category: string
+  items: string[]
+}
+
+/**
+ * 把一个框里的 unit 按「当前形态的类别」分组：类别按 categoryOrder 排，
+ * 组内按图鉴号升序。只有一个类别时不加组标题（返回单组，category 为空串）。
+ */
+export function groupUnitsByCategory(
+  keys: string[],
+  unitBy: Map<string, Unit>,
+  categoryOf: (unitKey: string) => string | undefined,
+  categoryOrder: string[],
+): UnitGroup[] {
+  const map = new Map<string, string[]>()
+  for (const k of keys) {
+    const cat = categoryOf(k) ?? '其他'
+    const list = map.get(cat)
+    if (list) list.push(k)
+    else map.set(cat, [k])
+  }
+  if (map.size <= 1) return [{ category: '', items: keys }]
+
+  const orderOf = (cat: string) => {
+    const i = categoryOrder.indexOf(cat)
+    return i < 0 ? categoryOrder.length : i
+  }
+  const idOf = (k: string) => numOf(unitBy.get(k)?.forms[0]?.id ?? '')
+
+  return [...map.entries()]
+    .map(([category, items]) => ({
+      category,
+      items: [...items].sort((a, b) => idOf(a) - idOf(b)),
+    }))
+    .sort((a, b) => orderOf(a.category) - orderOf(b.category))
+}

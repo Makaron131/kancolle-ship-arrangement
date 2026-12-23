@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { boxOfUnit, compositeUnits, sanitize, totalAssigned } from '../src/lib/lock'
-import { buildUnits, defaultFormOfUnit } from '../src/lib/units'
+import { buildUnits, defaultFormOfUnit, groupUnitsByCategory } from '../src/lib/units'
 import { shipData } from '../src/generated/shipData'
 
 const validCards = new Set(['赤城', '长门', '俾斯麦'])
@@ -90,5 +90,31 @@ describe('buildUnits / defaultFormOfUnit', () => {
     expect(defaultFormOfUnit(byKey.get('千岁')!)?.name).toBe('千岁甲')
     expect(defaultFormOfUnit(byKey.get('千岁#千岁航')!)?.name).toBe('千岁航改二')
     for (const u of units) expect(defaultFormOfUnit(u)?.id).toBe(u.forms[u.forms.length - 1].id)
+  })
+})
+
+describe('groupUnitsByCategory', () => {
+  const units = buildUnits(shipData.cards)
+  const byKey = new Map(units.map((u) => [u.key, u]))
+  const categoryOf = (k: string) => defaultFormOfUnit(byKey.get(k)!)?.category
+  const order = shipData.categories.map((c) => c.name)
+
+  it('按当前形态的类别分组，类别按数据顺序，组内按图鉴号', () => {
+    const g = groupUnitsByCategory(['岛风', '赤城', '长门', '陆奥'], byKey, categoryOf, order)
+    expect(g.map((x) => x.category)).toEqual(['战舰(BB)', '正规空母(CV)', '驱逐舰(DD)'])
+    expect(g[0].items).toEqual(['长门', '陆奥'])
+    expect(g[2].items).toEqual(['岛风'])
+  })
+
+  it('只有一个类别时不加组标题', () => {
+    expect(groupUnitsByCategory(['长门', '陆奥'], byKey, categoryOf, order)).toEqual([
+      { category: '', items: ['长门', '陆奥'] },
+    ])
+  })
+
+  it('空框返回空数组', () => {
+    expect(groupUnitsByCategory([], byKey, categoryOf, order)).toEqual([
+      { category: '', items: [] },
+    ])
   })
 })

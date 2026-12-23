@@ -374,3 +374,27 @@ test.describe('省略文本的 tooltip', () => {
     await expect(page.locator('.tooltip')).toHaveCount(0)
   })
 })
+
+test.describe('贴条框内按舰种分组', () => {
+  test('同一框里有多类别时出现组标题，单类别不显示', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock')
+
+    await dragInto(page, '长门', 0)
+    await expect(box(page, 0).locator('.lock-group-title')).toHaveCount(0)
+
+    await dragInto(page, '赤城', 0)
+    await dragInto(page, '岛风', 0)
+    await expect(box(page, 0).locator('.lock-group')).toHaveCount(3)
+    await expect(box(page, 0).locator('.lock-group-title')).toHaveText([
+      '战舰(BB)1',
+      '正规空母(CV)1',
+      '驱逐舰(DD)1',
+    ])
+  })
+})

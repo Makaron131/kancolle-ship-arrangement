@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { BoxView } from '../lib/eventView'
 import type { Form } from '../types'
-import type { Unit } from '../lib/units'
+import { groupUnitsByCategory, type Unit } from '../lib/units'
+import { shipData } from '../generated/shipData'
 import AppTooltip from './AppTooltip.vue'
 
 const props = defineProps<{
@@ -21,6 +22,12 @@ const emit = defineEmits<{
 }>()
 
 const over = ref(false)
+
+const CATEGORY_ORDER = shipData.categories.map((c) => c.name)
+
+const groups = computed(() =>
+  groupUnitsByCategory(props.items, props.units, (u) => formOf(u)?.category, CATEGORY_ORDER),
+)
 
 function onDrop(e: DragEvent) {
   over.value = false
@@ -65,32 +72,39 @@ function labelOf(unitKey: string): string {
       <div class="lock-hints">
         <AppTooltip v-for="d in box.details" :key="d.label" class="lock-hint" :text="hintOf(d)" />
       </div>
-      <div v-if="items.length" class="lock-items">
-        <div v-for="u in items" :key="u" class="lock-item">
-          <img
-            v-if="formOf(u)?.img"
-            class="banner sm"
-            :src="formOf(u)!.img!"
-            :alt="labelOf(u)"
-            width="160"
-            height="40"
-            loading="lazy"
-          />
-          <span class="lock-item-name">{{ labelOf(u) }}</span>
-          <select
-            v-if="(units.get(u)?.forms.length ?? 0) > 1"
-            class="lock-form"
-            :value="formOf(u)?.id"
-            :aria-label="`${labelOf(u)} 的形态`"
-            @change="emit('form', u, ($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="f in units.get(u)?.forms ?? []" :key="f.id" :value="f.id">
-              {{ f.name }}
-            </option>
-          </select>
-          <button class="lock-x" :aria-label="`移除 ${labelOf(u)}`" @click="emit('remove', u)">
-            ×
-          </button>
+      <div v-if="items.length" class="lock-groups">
+        <div v-for="g in groups" :key="g.category" class="lock-group">
+          <div v-if="g.category" class="lock-group-title">
+            {{ g.category }}<span class="lock-group-count">{{ g.items.length }}</span>
+          </div>
+          <div class="lock-items">
+            <div v-for="u in g.items" :key="u" class="lock-item">
+              <img
+                v-if="formOf(u)?.img"
+                class="banner sm"
+                :src="formOf(u)!.img!"
+                :alt="labelOf(u)"
+                width="160"
+                height="40"
+                loading="lazy"
+              />
+              <span class="lock-item-name">{{ labelOf(u) }}</span>
+              <select
+                v-if="(units.get(u)?.forms.length ?? 0) > 1"
+                class="lock-form"
+                :value="formOf(u)?.id"
+                :aria-label="`${labelOf(u)} 的形态`"
+                @change="emit('form', u, ($event.target as HTMLSelectElement).value)"
+              >
+                <option v-for="f in units.get(u)?.forms ?? []" :key="f.id" :value="f.id">
+                  {{ f.name }}
+                </option>
+              </select>
+              <button class="lock-x" :aria-label="`移除 ${labelOf(u)}`" @click="emit('remove', u)">
+                ×
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div v-else class="lock-empty">把左边的船拖到这里</div>
