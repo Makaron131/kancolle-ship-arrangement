@@ -1,0 +1,63 @@
+{
+  "id": "2017spring",
+  "time": "2017春",
+  "name": "出击！北东方面 第五舰队",
+  "start": "2017-05-02",
+  "end": "2017-05-22",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "津轻海峡/北海道近海 · 出击！大凑警备府",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第五舰队先遣队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "津轻海峡/北海道近海 · 舰队集结！向单冠湾泊地出发",
+      "difficulty": 8,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "千岛方面根据地队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "千岛列岛近海 · 舰队拔锚！强化北方防备吧！",
+      "difficulty": 9,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "联合部队"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "占守岛近海 · 迎击！士魂的守护",
+      "difficulty": 12,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "反登陆部队"
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "大ホッケ海北方 · 北方魔女",
+      "difficulty": 14,
+      "combined": true,
+      "lock": {
+        "kind": "free"
+      }
+    }
+  ]
+}

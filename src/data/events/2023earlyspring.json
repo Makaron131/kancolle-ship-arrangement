@@ -1,0 +1,75 @@
+{
+  "id": "2023earlyspring",
+  "time": "2023早春春",
+  "name": "绝对防卫线！「小笠原兵团」救援",
+  "start": "2023-03-01",
+  "end": "2023-05-01",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "S21作战",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "横須賀防備戦隊"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "南西群岛海域/台湾海域 · 第二水雷战队 海上游击战",
+      "difficulty": 12,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二水雷戦隊",
+        "extraTags": ["支援連合艦隊"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "九州海域/四国海域/八丈岛海域 · 击败敌空袭部队！",
+      "difficulty": 14,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二水雷戦隊",
+        "extraTags": ["連合艦隊", "空母機動部隊"]
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "小笠原诸岛航路/父岛海域 · 伊号输送作战",
+      "difficulty": 9,
+      "lock": {
+        "kind": "lock",
+        "tag": "横須賀防備戦隊",
+        "extraTags": ["伊号作戦部隊"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "父岛海域/硫磺岛海域 · 出击！八幡部队",
+      "difficulty": 15,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二水雷戦隊",
+        "extraTags": ["伊号作戦部隊", "空母機動部隊"]
+      }
+    },
+    {
+      "id": "E-6",
+      "label": "E6",
+      "name": "硫黄岛海域 · 决战！硫黄岛逆上陆作战",
+      "difficulty": 17,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二水雷戦隊",
+        "extraTags": ["伊号作戦部隊", "逆上陸部隊", "決戦連合艦隊", "連合艦隊", "支援連合艦隊"]
+      }
+    }
+  ]
+}

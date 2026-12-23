@@ -1,0 +1,65 @@
+{
+  "id": "2022winter",
+  "time": "2022冬",
+  "name": "发令！「捷三号作战警戒」",
+  "start": "2022-02-22",
+  "end": "2022-04-01",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "九州近海/西南诸岛方面 · 西南诸岛的哨戒",
+      "difficulty": 6,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "西南方面舰队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "高雄警备府~比岛北部近海 · 阿帕里防卫运输",
+      "difficulty": 9,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第三十一战队",
+        "extraTags": ["西南方面舰队"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "关东/太平洋近海 · 捷三号作战警戒",
+      "difficulty": 13,
+      "lock": {
+        "kind": "lock",
+        "tag": "联合舰队",
+        "extraTags": ["输送部队"]
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "昭南~马尼拉航路 · ShiMa船团护卫作战",
+      "difficulty": 15,
+      "lock": {
+        "kind": "lock",
+        "tag": "Shima船团护卫",
+        "extraTags": ["第十六战队", "西南方面舰队"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "东海~北九州近海 · 北九州防空战",
+      "difficulty": 17,
+      "lock": {
+        "kind": "lock",
+        "tag": "游击部队",
+        "extraTags": ["联合舰队", "决战舰队"]
+      }
+    }
+  ]
+}

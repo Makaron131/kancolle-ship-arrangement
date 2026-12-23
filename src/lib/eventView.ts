@@ -52,8 +52,14 @@ function combinedTextOf(m: EventMap): string {
   return ''
 }
 
+/** 这一关会贴到的所有贴条（一关两贴条时按 tag、extraTags 顺序） */
+export function lockTagsOf(map: EventMap): string[] {
+  if (map.lock.kind !== 'lock') return []
+  return [map.lock.tag, ...(map.lock.extraTags ?? [])]
+}
+
 export function lockTextOf(map: EventMap): string {
-  if (map.lock.kind === 'lock') return map.lock.tag
+  if (map.lock.kind === 'lock') return lockTagsOf(map).join(' / ')
   if (map.lock.kind === 'free') return '不锁'
   return '禁用 ' + map.lock.tags.join('、')
 }
@@ -62,10 +68,10 @@ export function lockTextOf(map: EventMap): string {
 export function boxesOf(event: LockEvent): BoxView[] {
   const order: string[] = []
   for (const m of event.maps) {
-    if (m.lock.kind === 'lock' && !order.includes(m.lock.tag)) order.push(m.lock.tag)
+    for (const tag of lockTagsOf(m)) if (!order.includes(tag)) order.push(tag)
   }
   return order.map((tag) => {
-    const maps = event.maps.filter((m) => m.lock.kind === 'lock' && m.lock.tag === tag)
+    const maps = event.maps.filter((m) => lockTagsOf(m).includes(tag))
     return {
       id: tag,
       label: tag,

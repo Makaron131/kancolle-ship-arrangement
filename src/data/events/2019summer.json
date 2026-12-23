@@ -1,0 +1,39 @@
+{
+  "id": "2019summer",
+  "time": "2019夏",
+  "name": "欧洲方面反击作战 发动！「铁钩作战」",
+  "start": "2019-08-30",
+  "end": "2019-09-30",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "布雷斯特防卫作战",
+      "difficulty": 8,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "欧洲防卫舰队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "直布罗陀海峡/地中海 · 穿越直布罗陀",
+      "difficulty": 13,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "联合舰队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "lock": {
+        "kind": "lock",
+        "tag": "地中海舰队"
+      }
+    }
+  ]
+}

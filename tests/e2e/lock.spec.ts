@@ -1,4 +1,29 @@
 import { expect, type Page, test } from '@playwright/test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+interface RawMap {
+  lock: { kind: string; tag?: string; extraTags?: string[] }
+}
+interface RawEvent {
+  id: string
+  time?: string
+  name: string
+  start?: string
+  maps: RawMap[]
+}
+
+const evDir = join(process.cwd(), 'src/data/events')
+const events: RawEvent[] = readdirSync(evDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(readFileSync(join(evDir, f), 'utf-8')) as RawEvent)
+/** 默认选中的是最新（开始时间最晚）活动 */
+const latest = events.reduce((a, b) => ((a.start ?? '') >= (b.start ?? '') ? a : b))
+const latestBoxCount = new Set(
+  latest.maps
+    .filter((m) => m.lock.kind === 'lock')
+    .flatMap((m) => [m.lock.tag, ...(m.lock.extraTags ?? [])]),
+).size
 
 const STORAGE_KEY = 'kc.lock.2015summer.v4'
 const leaf = (page: Page, ship: string) => page.locator('.tnode.ship', { hasText: ship }).first()
@@ -33,7 +58,7 @@ test.describe('锁船规划页（生产构建）', () => {
   test('生产构建里没有图鉴验证页签，page=catalog 也进不去', async ({ page }) => {
     await page.goto('/?page=catalog')
     await expect(page.locator('.tabs')).toHaveCount(0)
-    await expect(page.locator('.lock-box')).toHaveCount(3) // 默认最新活动 = 2016 夏
+    await expect(page.locator('.lock-box')).toHaveCount(latestBoxCount) // 默认最新活动
     await expect(page.locator('.card')).toHaveCount(0)
   })
 
@@ -230,7 +255,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.lock-item')).toHaveCount(1)
 
     await page.getByLabel('选择活动').selectOption('2015autumn')
-    await expect(page.locator('.sub')).toContainText('2015 年秋活')
+    await expect(page.locator('.sub')).toContainText('2015秋 突入！海上运输作战')
     await expect(page.locator('.lock-box')).toHaveCount(2)
     await expect(page.locator('.lock-box .lock-maps')).toHaveText(['E1 · E2 · E3', 'E4'])
     await expect(page.locator('.lock-composite')).toContainText('不锁船：所有船都可以上')
@@ -435,8 +460,8 @@ test.describe('默认选中的活动', () => {
   test('无 querystring 且无上次选择时默认最新；有 event 参数按参数', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('kc.lock.lastEvent'))
     await page.goto('/?page=lock')
-    await expect(page.getByLabel('选择活动')).toHaveValue('2016summer')
-    await expect(page.locator('.sub')).toContainText('2016夏 迎击！第二次马来海战')
+    await expect(page.getByLabel('选择活动')).toHaveValue(latest.id)
+    await expect(page.locator('.sub')).toContainText(`${latest.time} ${latest.name}`)
 
     await page.goto('/?page=lock&event=2015summer')
     await expect(page.getByLabel('选择活动')).toHaveValue('2015summer')

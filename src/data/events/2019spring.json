@@ -1,0 +1,59 @@
+{
+  "id": "2019spring",
+  "time": "2019春",
+  "name": "发动！友军救援「第二次夏威夷作战」",
+  "start": "2019-05-20",
+  "end": "2019-06-25",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "津軽海峡 · 艦隊集結地哨戒! 単冠湾泊地",
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第百四战队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "九州南部 · 防備拡充! 南西諸島防衛作戦",
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二舰队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "アリューシャン列島沖 · 敵戦力牽制! 第二次AL作戦",
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "北方部队"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "北太平洋ハワイ諸島戦域 · 第二次ハワイ作戦",
+      "lock": {
+        "kind": "lock",
+        "tag": "机动部队",
+        "extraTags": ["攻略部队"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "北太平洋ハワイ諸島南東沖 · 波濤の先に――",
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "ハワイ派遣部队"
+      }
+    }
+  ]
+}

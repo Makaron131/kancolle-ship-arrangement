@@ -1,0 +1,66 @@
+{
+  "id": "2016autumn",
+  "time": "2016秋",
+  "name": "发令！「舰队作战第三法」",
+  "start": "2016-11-18",
+  "end": "2016-12-09",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "本土近海诸岛补给线 · 海上输送作战",
+      "difficulty": 7,
+      "combined": false,
+      "fleet": "上路 1CL + 1CAV + 4DD ／ 2CL + 4DD ／ 1AV + 1CL + 1CAV + 3DD；下路 1CVL + 1CL + 4DD（需高速舰队）",
+      "route": "路线 A-C-F-H-L",
+      "fleetNote": "运货图；需高速 + 索敌（33式 13~15）",
+      "asw": true,
+      "aswNote": "wiki 备注：强调开幕反潜",
+      "lock": { "kind": "lock", "tag": "输送部队" }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "本土近海 · 本土防空战",
+      "difficulty": 9,
+      "combined": false,
+      "fleet": "1CL + 2DD + 2CA + 1CVL（带路：神通 + 高雄 + 愛宕 + 祥鳳 + 嵐 + 野分）／ 2DD + 2CA + 2CV ／ 无带路同上",
+      "route": "路线 D-F-I-K-O",
+      "fleetNote": "历史带路可少打一战；无带路 3.5 战进 boss 也能打",
+      "lock": { "kind": "lock", "tag": "迎击部队" }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "本土近海太平洋上 · 发令！舰队作战第三法",
+      "difficulty": 11,
+      "combined": true,
+      "fleet": "一队 1BB + 2CV + 2CA + 1CVL ／ 二队 2CA + 2DD + 1CL + 1CLT（无带路：二队 3DD + 1CL + 2CLT）",
+      "route": "路线 B-E-I-L-Q",
+      "fleetNote": "联合舰队 vs 联合舰队；可削甲；出门制空约 640（放弃空优约 420）",
+      "lock": { "kind": "lock", "tag": "迎击部队" }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "MS诸岛北部 · 香格里拉搜索追击 舰队前进配备",
+      "difficulty": 12,
+      "combined": false,
+      "fleet": "输送部分 3DD + 2CL + 1CAV；通常部分 6SS ／ 1BB + 1CL + 2DD + 1CAV + 1CVL（全高速）；斩杀 1CL + 2DD + 1CV + 2CVL",
+      "route": "输送 C-H-K-M ／ 通常 O-P-S-Q-V",
+      "fleetNote": "索敌 33式 20.9",
+      "lock": { "kind": "lock", "tag": "增派部队" }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "MS诸岛北部 B环礁海域 · 跨越海滨吧！",
+      "difficulty": 14,
+      "combined": true,
+      "fleet": "移动出发点：一队 2CA + 4CV ／ 二队 1CA + 1CL + 2DD + 2CLT；联合舰队：1长门 + 1BB + 4CV ／ 二队 1BB + 1CLT + 2DD + 酒匂 + 欧根",
+      "route": "移动出发点 B-C-G-I-H-D-A ／ 联合舰队 K-N-O-P-T",
+      "fleetNote": "长门 / 酒匂 / 欧根（及萨拉托加）对 E5 boss 有攻击特效；甲级四段锁",
+      "lock": { "kind": "lock", "tag": "决战部队" }
+    }
+  ]
+}

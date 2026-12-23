@@ -1,0 +1,85 @@
+{
+  "id": "2017summer",
+  "time": "2017夏",
+  "name": "西方再打通！欧洲救援作战",
+  "start": "2017-08-10",
+  "end": "2017-09-12",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "林加泊地冲 · 再打通作战发动",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "前路警戒队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "咖喱洋里兰卡岛冲 · 跨越里兰卡海域",
+      "difficulty": 8,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "西方作战部队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "斯提比亚海 · 向斯提比亚海的进发",
+      "difficulty": 9,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "西方作战部队"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "红海 · 遥远的苏伊士",
+      "difficulty": 12,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "红海派遣舰队"
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "地中海塞浦路斯岛海域 · 前往地中海的邀请",
+      "difficulty": 12,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第一特务舰队"
+      }
+    },
+    {
+      "id": "E-6",
+      "label": "E6",
+      "name": "地中海马耳他岛海域 · 马耳他岛海战",
+      "difficulty": 12,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二特务舰队"
+      }
+    },
+    {
+      "id": "E-7",
+      "label": "E7",
+      "name": "多弗尔海峡海战",
+      "difficulty": 12,
+      "combined": true,
+      "lock": {
+        "kind": "free"
+      }
+    }
+  ]
+}

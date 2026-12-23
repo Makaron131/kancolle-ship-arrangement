@@ -1,0 +1,64 @@
+{
+  "id": "2021spring",
+  "time": "2021春",
+  "name": "激突！伦加冲夜战",
+  "start": "2021-05-08",
+  "end": "2021-06-22",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "台湾/南沙群岛/比岛方面近海 · 第三十一战队，展开!",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第三十一艦隊"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "所罗门方面/伦内尔道近海 · 第六战队作战",
+      "difficulty": 9,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第三艦隊",
+        "extraTags": ["第六艦隊"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "塔萨法隆格岬 · 激战！隆格岬夜战",
+      "difficulty": 13,
+      "lock": {
+        "kind": "lock",
+        "tag": "連合艦隊",
+        "extraTags": ["二水戰", "第八艦隊"]
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "拉包尔岛/俾斯麦群岛/所罗门群岛 · 拉包尔空袭！游击舰队、出击！",
+      "lock": {
+        "kind": "lock",
+        "tag": "遊撃部隊",
+        "extraTags": ["輸送部隊", "第三艦隊", "第二艦隊"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "铁底海峡 · 第二次隆格岬夜战",
+      "difficulty": 17,
+      "lock": {
+        "kind": "lock",
+        "tag": "二水戰",
+        "extraTags": ["第二艦隊", "第八艦隊"]
+      }
+    }
+  ]
+}

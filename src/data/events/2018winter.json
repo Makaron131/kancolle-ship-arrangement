@@ -1,0 +1,74 @@
+{
+  "id": "2018winter",
+  "time": "2018冬",
+  "name": "捷号决战！邀击、莱特冲海战（后篇）",
+  "start": "2018-02-17",
+  "end": "2018-03-23",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "巴拉湾水道 · 作战开始 戒严前线进路！",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "警戒部队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "锡布延海 · 威风凛凛 出击！栗田舰队",
+      "difficulty": 8,
+      "lock": {
+        "kind": "lock",
+        "tag": "西村舰队",
+        "extraTags": ["栗田舰队"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "恩加诺海湾 · 小泽机动部队 全力出击！",
+      "difficulty": 9,
+      "lock": {
+        "kind": "lock",
+        "tag": "小沢舰队"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "lock": {
+        "kind": "lock",
+        "tag": "西村舰队",
+        "extraTags": ["栗田舰队"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "lock": {
+        "kind": "lock",
+        "tag": "志摩舰队"
+      }
+    },
+    {
+      "id": "E-6",
+      "label": "E6",
+      "lock": {
+        "kind": "lock",
+        "tag": "志摩舰队",
+        "extraTags": ["栗田舰队"]
+      }
+    },
+    {
+      "id": "E-7",
+      "label": "E7",
+      "lock": {
+        "kind": "free"
+      }
+    }
+  ]
+}

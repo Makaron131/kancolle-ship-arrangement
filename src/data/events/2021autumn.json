@@ -1,0 +1,40 @@
+{
+  "id": "2021autumn",
+  "time": "2021秋",
+  "name": "海上护卫！本土近海航路防卫",
+  "start": "2021-10-29",
+  "end": "2021-12-10",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "三陆海域/北海道根室半岛海域 · 北海道海域秋刀鱼捕捞支援",
+      "difficulty": 6,
+      "lock": {
+        "kind": "lock",
+        "tag": "第百四战队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "昭南方面～本土航路 · 南号作战",
+      "difficulty": 12,
+      "lock": {
+        "kind": "lock",
+        "tag": "Hi船团"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "八丈岛海域绝对警戒线",
+      "difficulty": 16,
+      "lock": {
+        "kind": "lock",
+        "tag": "横须贺防备队",
+        "extraTags": ["联合舰队"]
+      }
+    }
+  ]
+}

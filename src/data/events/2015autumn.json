@@ -1,0 +1,64 @@
+{
+  "id": "2015autumn",
+  "time": "2015秋",
+  "name": "突入！海上运输作战",
+  "start": "2015-11-18",
+  "end": "2015-12-08",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "肖特兰泊地近海 · 输送作战！前路扫讨",
+      "difficulty": 6,
+      "combined": true,
+      "fleet": "水打：一队 2BB + 2CA + 2CVL ／ 二队 1CL + 3DD + 2CA；机动：一队 1CA/CAV + 2BB + 3CV ／ 二队 1CL + 2DD + 1CA + 2CLT",
+      "fleetNote": "制空 69 确保（一队 2CAV 时二队可加 1CLT）；2CLT + 1BB 无论如何都会绕路",
+      "lock": { "kind": "lock", "tag": "输送作战" }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "科隆涅骇加拉岛近海 · 科隆涅骇加拉近海海战",
+      "difficulty": 8,
+      "combined": false,
+      "fleet": "史实带路：神通 + 皋月 + 三日月 + 雪风 + 滨风 + 任意驱逐舰",
+      "route": "路线 A-D-F-I-J",
+      "fleetNote": "运输桶越多战果越高；Boss 至少 A 胜才算运输成功",
+      "lock": { "kind": "lock", "tag": "输送作战" }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "科隆涅骇加拉岛东方近海 · 拔锚！海上输送部队",
+      "difficulty": 9,
+      "combined": true,
+      "fleet": "一队 秋津丸 + CAV + 4DD ／ 二队 1CL + 2CA/CAV + 3DD",
+      "route": "路线 A-C-D-G-I-H-K",
+      "fleetNote": "输送部队最多允许 2 艘大型舰娘；秋津丸带烈风保制空；道中支援很重要",
+      "lock": { "kind": "lock", "tag": "输送作战" }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "西方海域战线 斯提比亚海 · 西方战线！机动部队派遣",
+      "difficulty": 12,
+      "combined": true,
+      "fleet": "一队 1CL + 4BB + 1CV ／ 二队 1CL + 1CLT + 4DD",
+      "route": "路线 D-E-F-I-K-N-O",
+      "asw": true,
+      "aswNote": "Boss 为潜水栖姬，对潜需求大（本图夜战仍可对潜水栖姬造成伤害）",
+      "lock": { "kind": "lock", "tag": "派遣作战" }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "韦尼拉湾近海 · 克服吧！韦尼拉湾夜战！",
+      "difficulty": 14,
+      "combined": false,
+      "fleet": "带路：川内 + 江风 + 时雨 + 2DD + 1CAV/CLT",
+      "route": "路线 A-C-G-J（夜）-K-L（夜）-N",
+      "fleetNote": "双血条；削甲：累计击破 20 只以上 PT 小鬼群",
+      "lock": { "kind": "free" }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "2021summer",
+  "time": "2021夏",
+  "name": "增援输送作战！地中海之战",
+  "start": "2021-08-20",
+  "end": "2021-09-28",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "亚历山大港近海/克里特岛近海 · MA3作战",
+      "difficulty": 8,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "第一特务舰队",
+        "extraTags": ["地中海舰队"]
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "地中海/马耳他岛近海/第勒尼安海 · 卡拉布里亚海战",
+      "difficulty": 13,
+      "lock": {
+        "kind": "lock",
+        "tag": "第二特务舰队",
+        "extraTags": ["H Force"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "直布罗陀近海/地中海/马耳他岛近海 · 增援运输！基座作战",
+      "difficulty": 12,
+      "lock": {
+        "kind": "lock",
+        "tag": "H Force",
+        "extraTags": ["X Force", "第10潜水战队", "Z Force"]
+      }
+    }
+  ]
+}

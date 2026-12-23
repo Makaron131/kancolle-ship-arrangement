@@ -1,0 +1,49 @@
+{
+  "id": "2020autumnwinter",
+  "time": "2020秋冬",
+  "name": "护卫！船团输送作战",
+  "start": "2020-11-27",
+  "end": "2021-01-13",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "地中海马耳他岛海域 · 发动！MG1作战",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "地中海艦隊"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "巴伦支海 · 巴伦支海海战",
+      "difficulty": 9,
+      "lock": {
+        "kind": "lock",
+        "tag": "護衛R部隊"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "挪威北角/北极海 · 护卫PQ17船团！",
+      "difficulty": 4,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "PQ17船團"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "lock": {
+        "kind": "lock",
+        "tag": "南西方面艦隊"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "2022summerearlyautumn",
+  "time": "2022夏初秋",
+  "name": "大规模反攻登陆！火炬作战！",
+  "start": "2022-08-27",
+  "end": "2022-10-14",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "印度洋/阿拉伯海 · 远征舰队，往西！",
+      "difficulty": 6,
+      "lock": {
+        "kind": "lock",
+        "tag": "前路扫讨部队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "lock": {
+        "kind": "lock",
+        "tag": "远征侦察部队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "苏伊士湾/地中海 · 亚历山大港的风",
+      "difficulty": 13,
+      "lock": {
+        "kind": "lock",
+        "tag": "地中海联合舰队",
+        "extraTags": ["远征侦察部队"]
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "lock": {
+        "kind": "lock",
+        "tag": "火炬作战英军部队",
+        "extraTags": ["火炬作战派遣部队"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "lock": {
+        "kind": "lock",
+        "tag": "东方任务部队",
+        "extraTags": ["地中海联合舰队"]
+      }
+    },
+    {
+      "id": "E-6",
+      "label": "E6",
+      "name": "卡萨布兰卡海域",
+      "lock": {
+        "kind": "lock",
+        "tag": "火炬作战派遣部队",
+        "extraTags": ["西方先遣部队", "西方任务决战部队"]
+      }
+    }
+  ]
+}

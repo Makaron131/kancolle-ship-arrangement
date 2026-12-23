@@ -1,0 +1,65 @@
+{
+  "id": "2022springsummer",
+  "time": "2022春夏",
+  "name": "激斗！R方面作战／血战！异闻坊之岬冲海战",
+  "start": "2022-05-28",
+  "end": "2022-07-13",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "新不列颠岛拉包尔海域 · 进出拉包尔基地",
+      "difficulty": 6,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "R方面防卫部队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "肖特兰海域/拉卡塔湾 · 攻入！R方面航空部队",
+      "difficulty": 12,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "进出第一阵",
+        "extraTags": ["进出第二阵"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "俾斯麦海/丹皮尔海峡 · 死斗！东新几内亚方面护卫队",
+      "difficulty": 14,
+      "lock": {
+        "kind": "lock",
+        "tag": "方面护卫队",
+        "extraTags": ["R方面防卫部队", "机动部队"]
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "丰后水道/佐世保海域/坊之岬海域 · 穿过丰后水道",
+      "difficulty": 15,
+      "lock": {
+        "kind": "lock",
+        "tag": "吴防备战队",
+        "extraTags": ["第二舰队", "机动部队别动队"]
+      }
+    },
+    {
+      "id": "E-5",
+      "label": "E5",
+      "name": "坊之岬/台湾海域/南西群岛海域 · 血战！异闻坊之岬海战",
+      "difficulty": 17,
+      "lock": {
+        "kind": "lock",
+        "tag": "佐世保配备舰队",
+        "extraTags": ["联合救援舰队", "第二舰队"]
+      }
+    }
+  ]
+}

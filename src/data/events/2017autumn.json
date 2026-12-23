@@ -1,0 +1,53 @@
+{
+  "id": "2017autumn",
+  "time": "2017秋",
+  "name": "捷号决战！邀击、莱特冲海战（前篇）",
+  "start": "2017-11-17",
+  "end": "2017-12-11",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "奄美群岛冲 · 第二游击部队，拔锚！",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "游击部队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "台湾冲 · 捷一号作战，发动准备",
+      "difficulty": 9,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "游击部队"
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "捷一号作战 作战海域 · 捷一号作战，作战发动！",
+      "difficulty": 13,
+      "combined": true,
+      "lock": {
+        "kind": "lock",
+        "tag": "主力部队"
+      }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "向着那个海峡前进",
+      "difficulty": 16,
+      "combined": true,
+      "lock": {
+        "kind": "free"
+      },
+      "fleetNote": "不锁船，但西村部队路线出击后会被贴上「西村部队」贴条，不能再去 E1～E3"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "2019winter",
+  "time": "2019冬",
+  "name": "截击！布因防卫作战",
+  "start": "2018-12-26",
+  "end": "2019-01-22",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "中部所罗门海域鼠运输",
+      "difficulty": 7,
+      "combined": false,
+      "lock": {
+        "kind": "lock",
+        "tag": "鼠运输部队"
+      }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "拉包尔/中部所罗门海域 · 六零三作战",
+      "difficulty": 9,
+      "lock": {
+        "kind": "lock",
+        "tag": "拉保尔舰队",
+        "extraTags": ["联合舰队"]
+      }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "中部所罗门海域-布干维尔岛之战 · 南海第四守备队运输作战",
+      "difficulty": 15,
+      "lock": {
+        "kind": "lock",
+        "tag": "布因派遣队"
+      }
+    }
+  ]
+}
