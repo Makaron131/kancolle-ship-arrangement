@@ -18,16 +18,12 @@ const expanded = ref<Set<string>>(new Set())
 const focusIndex = ref(-1)
 const listRef = ref<HTMLElement | null>(null)
 
-const emit = defineEmits<{ allExpandedChange: [value: boolean] }>()
-
 const catKeys = computed(() => props.tree.map((c) => c.name))
-const allExpanded = computed(
-  () => props.tree.length > 0 && props.tree.every((c) => expanded.value.has(c.name)),
-)
-watch(allExpanded, (v) => emit('allExpandedChange', v), { immediate: true })
 
+// 只在「筛选状态」或「类别集合」变化时重置展开状态；
+// 不能盯 tree 对象本身——换形态等操作会让 tree 重新计算，会把展开状态冲掉
 watch(
-  [() => props.filtering, () => props.tree],
+  [() => props.filtering, () => catKeys.value.join('|')],
   () => {
     // 有筛选生效时自动展开命中类别；否则默认全部折叠
     expanded.value = new Set(props.filtering ? catKeys.value : [])
@@ -74,10 +70,7 @@ function expandAll() {
 function collapseAll() {
   expanded.value = new Set()
 }
-function toggleAll() {
-  expanded.value = new Set(allExpanded.value ? [] : catKeys.value)
-}
-defineExpose({ expandAll, collapseAll, toggleAll })
+defineExpose({ expandAll, collapseAll })
 
 function onDragStart(e: DragEvent, ship: TreeShip) {
   e.dataTransfer?.setData('text/plain', ship.unit.key)

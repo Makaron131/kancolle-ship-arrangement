@@ -13,6 +13,16 @@ async function dragToBox(page: Page, ship: string, boxIndex: number) {
   await l.dragTo(target)
 }
 
+/** 逐个点开类别（没有「全部展开」按钮了） */
+async function expandAllCats(page: Page) {
+  const cats = page.locator('.tnode.cat')
+  const n = await cats.count()
+  for (let i = 0; i < n; i++) {
+    await cats.nth(i).click()
+    await page.waitForTimeout(30)
+  }
+}
+
 async function dragInto(page: Page, ship: string, boxIndex: number) {
   await page.getByLabel('搜索舰船').fill(ship)
   await dragToBox(page, ship, boxIndex)
@@ -61,25 +71,24 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.count')).toContainText('共 337 艘')
   })
 
-  test('全部展开 / 全部收起（面板内切换按钮）', async ({ page }) => {
-    await page.getByRole('button', { name: '全部展开' }).click()
+  test('全部折叠按钮：把展开的类别一次收起', async ({ page }) => {
+    await expandAllCats(page)
     // 337 艘 + 4 条双形态条目（千岁/千代田/大鲸/U-511）
     await expect(page.locator('.tnode.ship')).toHaveCount(341)
 
-    await page.getByRole('button', { name: '全部收起' }).click()
+    await page.getByRole('button', { name: '全部折叠' }).click()
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
     await expect(page.locator('.tnode.cat')).toHaveCount(22)
-    await expect(page.getByRole('button', { name: '全部展开' })).toBeVisible()
   })
 
-  test('列表滚动时面板头部（搜索/筛选/展开）保持可见', async ({ page }) => {
-    await page.getByRole('button', { name: '全部展开' }).click()
+  test('列表滚动时面板头部（搜索/筛选/折叠）保持可见', async ({ page }) => {
+    await expandAllCats(page)
     await page.locator('.lock-list-body').evaluate((el) => (el.scrollTop = 2000))
 
     await expect(page.getByLabel('搜索舰船')).toBeVisible()
     await expect(page.getByLabel('按系别筛选')).toBeVisible()
     await expect(page.getByLabel('按型号筛选')).toBeVisible()
-    await expect(page.getByRole('button', { name: '全部收起' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '全部折叠' })).toBeVisible()
     // 头部在面板内，不在全局工具栏里
     await expect(page.locator('.bar .lock-list-head')).toHaveCount(0)
   })
@@ -438,5 +447,41 @@ test.describe('默认选中的活动', () => {
     await page.getByLabel('选择活动').selectOption('2016winter')
     await page.goto('/?page=lock')
     await expect(page.getByLabel('选择活动')).toHaveValue('2016winter')
+  })
+})
+
+test.describe('切换形态不打断选船列表', () => {
+  test('改了框里的形态，左边展开状态不被折叠', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock&event=2015summer')
+    await dragInto(page, '长门', 0)
+    await expect(page.locator('.tnode.cat')).toHaveCount(22) // 等搜索清空后的完整树回来
+    await expandAllCats(page)
+    await expect(page.locator('.tnode.ship')).toHaveCount(341)
+
+    await box(page, 0).locator('.lock-form').selectOption('001')
+    await expect(page.locator('.tnode.ship')).toHaveCount(341)
+  })
+})
+
+test.describe('类别筛选与拼音搜索', () => {
+  test('按类别筛选：只剩该类别', async ({ page }) => {
+    await page.goto('/?page=lock&event=2015summer')
+    await page.getByLabel('按类别筛选').selectOption('驱逐舰(DD)')
+    await expect(page.locator('.tnode.cat')).toHaveCount(1)
+    await expect(page.locator('.tnode.cat')).toContainText('驱逐舰(DD)')
+    await expect(page.locator('.count')).toContainText('命中 133')
+  })
+
+  test('拼音搜索：全拼能搜到船', async ({ page }) => {
+    await page.goto('/?page=lock&event=2015summer')
+    await page.getByLabel('搜索舰船').fill('changmen')
+    await expect(page.locator('.tnode.cat')).toHaveCount(1)
+    await expect(page.locator('.tnode.ship').first()).toContainText('长门')
   })
 })

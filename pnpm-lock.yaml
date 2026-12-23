@@ -32,6 +32,9 @@ importers:
       eslint-plugin-vue:
         specifier: ^10.13.0
         version: 10.13.0(@typescript-eslint/parser@8.76.0(eslint@9.39.5)(typescript@5.9.3))(eslint@9.39.5)(vue-eslint-parser@10.5.1(eslint@9.39.5))
+      pinyin-pro:
+        specifier: ^3.29.5
+        version: 3.29.5
       prettier:
         specifier: ^3.10.3
         version: 3.10.3
@@ -1358,6 +1361,12 @@ packages:
       }
     engines: { node: '>=12' }
 
+  pinyin-pro@3.29.5:
+    resolution:
+      {
+        integrity: sha512-Fk5YoRmtdHqJWqAuzYVG/NzvzeCbaG+ZEwbY6Nbps3QAIrvQQEtcm49frcyCM8i2b5najnzPDtYqrHRYTTiuwQ==,
+      }
+
   playwright-core@1.66.1:
     resolution:
       {
@@ -2474,6 +2483,8 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  pinyin-pro@3.29.5: {}
 
   playwright-core@1.66.1: {}
 

@@ -159,6 +159,28 @@ describe('真实数据', () => {
     expect(text).toContain('赤城')
     expect(text).toContain('409')
   })
+
+  it('可搜索文本含拼音（全拼 + 首字母）', () => {
+    const nagato = shipData.cards.find((c) => c.card === '长门')!
+    const text = cardSearchText(nagato)
+    expect(text).toContain('changmen')
+    expect(text).toContain('cm')
+  })
+
+  it('拼音搜索：全拼、首字母、带空格都能命中', () => {
+    for (const q of ['changmen', 'chang men', 'cm']) {
+      const { matched } = buildShipTree(shipData.categories, allUnits, { query: q })
+      expect(matched, q).toBeGreaterThan(0)
+    }
+    const { tree } = buildShipTree(shipData.categories, allUnits, { query: 'changmen' })
+    expect(tree.flatMap((c) => c.ships.map((s) => s.card.card))).toContain('长门')
+  })
+
+  it('按类别筛选只保留该类别', () => {
+    const { tree } = buildShipTree(shipData.categories, allUnits, { category: '驱逐舰(DD)' })
+    expect(tree.map((c) => c.name)).toEqual(['驱逐舰(DD)'])
+    expect(tree[0].ships).toHaveLength(133)
+  })
 })
 
 describe('当前形态', () => {

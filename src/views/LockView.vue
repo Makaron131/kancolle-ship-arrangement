@@ -55,13 +55,18 @@ function onSearch(v: string) {
   applyQuery(v)
 }
 
-// ---- 系别 / 型号 筛选
+// ---- 类别 / 系别 / 型号 筛选
+const category = ref('')
 const series = ref('')
 const cls = ref('')
 const toOptions = (allLabel: string, values: string[]) => [
   { value: '', label: allLabel },
   ...values.map((v) => ({ value: v, label: v })),
 ]
+const categoryOptions = toOptions(
+  '全部类别',
+  shipData.categories.map((c) => c.name),
+)
 const seriesOptions = toOptions('全部系别', [
   ...new Set(shipData.categories.flatMap((c) => c.classes.map((k) => k.series))),
 ])
@@ -73,19 +78,25 @@ const eventOptions = lockEvents.map((e) => ({
   label: e.time ? `${e.time} ${e.name}` : e.name,
 }))
 
-const filtering = computed(() => !!query.value.trim() || !!series.value || !!cls.value)
+const filtering = computed(
+  () => !!query.value.trim() || !!category.value || !!series.value || !!cls.value,
+)
 const built = computed(() =>
   buildShipTree(
     shipData.categories,
     units,
-    { query: query.value, series: series.value, class: cls.value },
+    {
+      query: query.value,
+      series: series.value,
+      class: cls.value,
+      category: category.value,
+    },
     (unit) => store.defaultForm(unit),
   ),
 )
 
 const treeRef = ref<InstanceType<typeof ShipTree> | null>(null)
 const listBodyRef = ref<HTMLElement | null>(null)
-const allExpanded = ref(false)
 const confirming = ref(false)
 const showMaps = ref(true)
 
@@ -121,7 +132,7 @@ function onDropCard(boxId: string, unit: string) {
   store.assign(boxId, unit)
 }
 
-watch([built, allExpanded], () => nextTick(tunePartialRow), { flush: 'post' })
+watch(built, () => nextTick(tunePartialRow), { flush: 'post' })
 
 /** 锁船区里已分配的各类船汇总（按当前形态的类别） */
 const catCounts = computed(() => {
@@ -256,6 +267,14 @@ onUnmounted(() => {
         <SearchBar :model-value="searchText" @update:model-value="onSearch" />
         <div class="lock-list-tools">
           <AppSelect
+            :model-value="category"
+            :options="categoryOptions"
+            label="按类别筛选"
+            clearable
+            clear-label="清除类别筛选"
+            @update:model-value="category = $event"
+          />
+          <AppSelect
             :model-value="series"
             :options="seriesOptions"
             label="按系别筛选"
@@ -271,9 +290,7 @@ onUnmounted(() => {
             clear-label="清除型号筛选"
             @update:model-value="cls = $event"
           />
-          <button class="btn" @click="treeRef?.toggleAll()">
-            {{ allExpanded ? '全部收起' : '全部展开' }}
-          </button>
+          <button class="btn" @click="treeRef?.collapseAll()">全部折叠</button>
         </div>
       </div>
       <div ref="listBodyRef" class="lock-list-body">
@@ -282,7 +299,6 @@ onUnmounted(() => {
           :tree="built.tree"
           :locked-label="lockedLabel"
           :filtering="filtering"
-          @all-expanded-change="allExpanded = $event"
         />
         <EmptyState v-if="!built.tree.length" />
       </div>

@@ -19,6 +19,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -331,6 +332,7 @@ def build(offline=False, images=True, check=False, allow_shrink=False):
             print("\n[校验失败] 重新生成的数据与已提交的 data.json 不一致，请跑 python3 scripts/build.py 后提交")
             sys.exit(1)
         print("与已提交的 data.json 一致")
+        gen_pinyin(check=True)
         return data
 
     # ------------------------------------------------ 落盘
@@ -344,7 +346,22 @@ def build(offline=False, images=True, check=False, allow_shrink=False):
         f.write("export const shipData: KCData = ")
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
+    gen_pinyin()
     return data
+
+
+def gen_pinyin(check=False):
+    """拼音表跟着船数据一起生成（--check 时只比对，不一致就失败）。"""
+    cmd = ["node", os.path.join(ROOT, "scripts", "gen-pinyin.mjs")]
+    if check:
+        cmd.append("--check")
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    out = (r.stdout or "").strip()
+    if out:
+        print(out)
+    if r.returncode != 0:
+        sys.stderr.write((r.stderr or r.stdout or "").strip() + "\n")
+        sys.exit(1)
 
 
 def normalize_for_diff(data):

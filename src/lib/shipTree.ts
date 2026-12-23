@@ -1,5 +1,6 @@
 import type { CategoryNode, Card, Form } from '../types'
 import { defaultFormOfUnit, type Unit } from './units'
+import { cardPinyin } from '../generated/pinyin'
 
 export interface TreeShip {
   unit: Unit
@@ -20,6 +21,8 @@ export interface ShipFilter {
   query?: string
   series?: string
   class?: string
+  /** 类别筛选，如 '战舰(BB)' */
+  category?: string
 }
 
 /** 卡片（船）可搜索的文本：船名 + 各形态的名/图鉴号/型号/系别/类别 */
@@ -27,6 +30,7 @@ export function cardSearchText(card: Card): string {
   return [
     card.card,
     ...card.forms.flatMap((f) => [f.name, f.id, f.no, f.class, f.series, f.category]),
+    cardPinyin[card.card] ?? '',
   ]
     .join(' ')
     .toLowerCase()
@@ -49,13 +53,16 @@ export function buildShipTree(
   /** 当前选中形态 id（默认形态 / 用户选择），用来决定头像和名字 */
   prefFormId?: (unitKey: string) => string | undefined,
 ): { tree: TreeCategory[]; matched: number } {
-  const q = (filter.query ?? '').trim().toLowerCase()
+  // 查询里的空格去掉：「chang men」也能命中拼音「changmen」
+  const q = (filter.query ?? '').replace(/\s+/g, '').toLowerCase()
   const series = filter.series ?? ''
   const cls = filter.class ?? ''
+  const category = filter.category ?? ''
 
   const matchedCards = new Set<string>()
   const tree: TreeCategory[] = []
   for (const cat of categories) {
+    if (category && cat.name !== category) continue
     const rows: { ship: TreeShip; sort: number }[] = []
     for (const unit of units) {
       const pref = prefFormId?.(unit.key)
