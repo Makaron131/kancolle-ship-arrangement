@@ -53,16 +53,48 @@ const shareFileName = computed(() =>
   `${event.value.time ?? event.value.id}-锁船.png`.replace(/\s+/g, ''),
 )
 
-/** 在屏幕外拼一份「标题 + 锁船区」的副本出图，页面上不动任何东西 */
+/** 在屏幕外拼一份横向版式的副本出图（一框一列），页面上不动任何东西 */
 async function renderShareImage(el: HTMLElement): Promise<string> {
   const holder = document.createElement('div')
   holder.className = 'share-shot'
-  holder.style.width = `${el.getBoundingClientRect().width}px`
+
   const title = document.createElement('div')
-  title.className = 'lock-boards-title'
+  title.className = 'share-title'
   title.textContent = eventLabel.value
+
   const clone = el.cloneNode(true) as HTMLElement
+  // 导出图里不放控件：形态下拉换成文本，移除按钮去掉
+  const origSelects = [...el.querySelectorAll<HTMLSelectElement>('select.lock-form')]
+  clone.querySelectorAll('select.lock-form').forEach((sel, i) => {
+    const text = document.createElement('span')
+    text.className = 'lock-form-text'
+    text.textContent = origSelects[i]?.selectedOptions[0]?.textContent?.trim() ?? ''
+    sel.replaceWith(text)
+  })
+  clone.querySelectorAll('.lock-x').forEach((btn) => btn.remove())
+  const board = clone.querySelector<HTMLElement>('.lock-board')
+  const boxCount = board?.children.length ?? 0
+  const COL = 360
+  if (board && boxCount > 0) {
+    board.classList.add('shot-columns')
+    board.style.gridTemplateColumns = `repeat(${boxCount}, ${COL}px)`
+  }
+  holder.style.width =
+    boxCount > 0
+      ? `${boxCount * COL + (boxCount - 1) * 12 + 32}px`
+      : `${el.getBoundingClientRect().width}px`
+
+  const stats = document.createElement('div')
+  stats.className = 'share-stats'
+  for (const c of catCounts.value) {
+    const chip = document.createElement('span')
+    chip.className = 'bar-cat'
+    chip.textContent = `${c.category} ${c.count}`
+    stats.append(chip)
+  }
+
   holder.append(title, clone)
+  if (catCounts.value.length) holder.append(stats)
   document.body.append(holder)
   try {
     return await toPng(holder, { pixelRatio: 2, backgroundColor: '#ffffff' })

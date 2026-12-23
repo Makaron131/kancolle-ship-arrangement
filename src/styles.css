@@ -779,16 +779,69 @@ main {
   justify-content: flex-end;
 }
 
-.lock-boards-title {
-  font-size: 13px;
-  color: var(--mut);
-  margin-bottom: 8px;
-}
-/* 导出图片时在屏幕外拼的副本：留白 + 白底 */
+/* 导出图片时在屏幕外拼的副本：留白 + 白底 + 横向版式 */
 .share-shot {
   position: fixed;
   left: -10000px;
   top: 0;
   padding: 16px;
   background: #fff;
+}
+.share-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.share-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}
+/* 一框一列：贴条框改成上下结构，列宽固定，高度拉齐 */
+.share-shot .shot-columns {
+  display: grid;
+  gap: 12px;
+  align-items: stretch;
+}
+.share-shot .lock-form-text {
+  font-size: 11px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+/* 页面里 .lock-body 有 50vh 上限 + 滚动，导出时放开，否则图里全是滚动条 */
+.share-shot .lock-body {
+  max-height: none;
+  overflow: visible;
+}
+/* 列窄：类别标签放上面一行，船项占满整列宽度 */
+.share-shot .shot-columns .lock-group {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.share-shot .shot-columns .lock-group-title {
+  margin-top: 0;
+  align-self: flex-start;
+}
+/* 图里不省略：编成提示整段换行显示 */
+.share-shot .lock-hint {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.share-shot .shot-columns .lock-box {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  /* 框被拉高后，内容贴顶，不要被网格的 stretch 平分到中间 */
+  align-content: start;
+}
+.share-shot .shot-columns .lock-side {
+  padding: 0 0 6px;
+  border-right: 0;
+  border-bottom: 1px solid var(--bg);
+}
+.share-shot .lock-boards {
+  padding-bottom: 0;
 }
