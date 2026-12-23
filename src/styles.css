@@ -56,7 +56,7 @@ h1 {
   background-color: var(--bg);
 }
 .map-table {
-  margin: 8px 20px 0;
+  margin: 8px 20px;
   border-collapse: collapse;
   font-size: 12px;
   min-width: 420px;
@@ -292,8 +292,8 @@ main {
   grid-template-columns: minmax(300px, 380px) 1fr;
   gap: 16px;
   align-items: start;
-  /* 底部留白 24px（E7 不贴浏览器底）；面板高度里同步减掉，避免多出滚动 */
-  padding-bottom: 0;
+  /* 底部留白 24px（左栏不贴浏览器底）；.lock-list 的高度算式里已减掉这 24px */
+  padding-bottom: 24px;
 }
 .lock-list {
   position: sticky;
