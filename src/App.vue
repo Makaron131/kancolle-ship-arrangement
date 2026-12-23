@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue'
 import LockView from './views/LockView.vue'
+import AppMessage from './components/AppMessage.vue'
 
 // 图鉴验证页只在本地 `pnpm dev` 可见，生产构建里连代码都不打进去
 const isDev = import.meta.env.DEV
@@ -30,4 +31,6 @@ watch(page, (p) => {
 
   <CatalogView v-if="isDev && page === 'catalog'" />
   <LockView v-else />
+
+  <AppMessage />
 </template>

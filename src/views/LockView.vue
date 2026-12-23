@@ -5,6 +5,7 @@ import AppSelect from '../components/AppSelect.vue'
 import ShipTree from '../components/ShipTree.vue'
 import LockBox from '../components/LockBox.vue'
 import EmptyState from '../components/EmptyState.vue'
+import AppConfirm from '../components/AppConfirm.vue'
 import { shipData } from '../generated/shipData'
 import { findEvent, lockEvents, type LockEvent } from '../data/events'
 import { useLockStore } from '../composables/useLockStore'
@@ -13,6 +14,8 @@ import { boxOfUnit, compositeUnits } from '../lib/lock'
 import { buildUnits, countUnitsByCategory } from '../lib/units'
 import { boxesOf, excludesOf, freesOf, mapRowsOf } from '../lib/eventView'
 import { buildShipTree } from '../lib/shipTree'
+import { toPng } from 'html-to-image'
+import { message } from '../composables/useMessage'
 
 const LAST_EVENT_KEY = 'kc.lock.lastEvent'
 
@@ -39,6 +42,54 @@ function selectEvent(id: string) {
   const url = new URL(window.location.href)
   url.searchParams.set('event', id)
   window.history.replaceState(null, '', url)
+}
+
+// ---- 导出图片：把锁船区渲染成 PNG 写进剪贴板
+const boardsRef = ref<HTMLElement | null>(null)
+const sharing = ref(false)
+const shareImage = ref('')
+
+const shareFileName = computed(() =>
+  `${event.value.time ?? event.value.id}-锁船.png`.replace(/\s+/g, ''),
+)
+
+/** 在屏幕外拼一份「标题 + 锁船区」的副本出图，页面上不动任何东西 */
+async function renderShareImage(el: HTMLElement): Promise<string> {
+  const holder = document.createElement('div')
+  holder.className = 'share-shot'
+  holder.style.width = `${el.getBoundingClientRect().width}px`
+  const title = document.createElement('div')
+  title.className = 'lock-boards-title'
+  title.textContent = eventLabel.value
+  const clone = el.cloneNode(true) as HTMLElement
+  holder.append(title, clone)
+  document.body.append(holder)
+  try {
+    return await toPng(holder, { pixelRatio: 2, backgroundColor: '#ffffff' })
+  } finally {
+    holder.remove()
+  }
+}
+
+async function share() {
+  const el = boardsRef.value
+  if (!el || sharing.value || !store.assignedCount.value) return
+  sharing.value = true
+  try {
+    const url = await renderShareImage(el)
+    const blob = await (await fetch(url)).blob()
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      message('已复制锁船信息为图片，可粘贴使用', 'success')
+    } catch {
+      // 浏览器不支持剪贴板图片或被拒绝：改成预览 + 手动下载
+      shareImage.value = url
+    }
+  } catch {
+    message('生成导出图片失败', 'error')
+  } finally {
+    sharing.value = false
+  }
 }
 
 const boxes = computed(() => boxesOf(event.value))
@@ -77,6 +128,10 @@ const eventOptions = lockEvents.map((e) => ({
   value: e.id,
   label: e.time ? `${e.time} ${e.name}` : e.name,
 }))
+/** 活动名的统一展示形式：带时间 */
+const eventLabel = computed(
+  () => eventOptions.find((o) => o.value === event.value.id)?.label ?? event.value.name,
+)
 
 const filtering = computed(
   () => !!query.value.trim() || !!category.value || !!series.value || !!cls.value,
@@ -192,7 +247,7 @@ onUnmounted(() => {
   <header ref="headerRef">
     <h1>锁船规划</h1>
     <div class="sub">
-      {{ event.name }} · {{ boxes.length }} 段贴条 · 已分配 {{ store.assignedCount.value }} 艘 ·
+      {{ eventLabel }} · {{ boxes.length }} 段贴条 · 已分配 {{ store.assignedCount.value }} 艘 ·
       分配结果自动存本地浏览器<template v-if="store.dropped.value">
         · 已忽略 {{ store.dropped.value }} 条失效记录</template
       >
@@ -243,22 +298,23 @@ onUnmounted(() => {
     <button class="btn" @click="showMaps = !showMaps">
       {{ showMaps ? '收起关卡一览' : '关卡一览' }}
     </button>
-    <span v-if="catCounts.length" class="bar-cats">
-      <span v-for="c in catCounts" :key="c.category" class="bar-cat"
-        >{{ c.category }} {{ c.count }}</span
+    <span class="bar-right">
+      <button
+        class="btn"
+        :disabled="sharing || !store.assignedCount.value"
+        :aria-busy="sharing"
+        @click="share"
       >
-    </span>
-    <span class="count">
-      共 {{ cards.length }} 艘<template v-if="filtering"> · 命中 {{ built.matched }}</template>
-    </span>
-    <template v-if="!confirming">
+        <span v-if="sharing" class="spinner" aria-hidden="true"></span>导出图片
+      </button>
       <button class="btn" @click="confirming = true">清空全部</button>
-    </template>
-    <template v-else>
-      <span class="confirm-text">确定清空 {{ store.assignedCount.value }} 艘船的分配？</span>
-      <button class="btn danger" @click="doClearAll">确认清空</button>
-      <button class="btn" @click="confirming = false">取消</button>
-    </template>
+    </span>
+  </div>
+
+  <div v-if="catCounts.length" class="cat-stats">
+    <span v-for="c in catCounts" :key="c.category" class="bar-cat"
+      >{{ c.category }} {{ c.count }}</span
+    >
   </div>
 
   <main class="lock-layout">
@@ -304,7 +360,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section class="lock-boards">
+    <section ref="boardsRef" class="lock-boards">
       <div class="lock-board">
         <LockBox
           v-for="box in boxes"
@@ -352,4 +408,23 @@ onUnmounted(() => {
       </div>
     </section>
   </main>
+
+  <AppConfirm
+    :open="confirming"
+    title="清空全部"
+    :message="`确定清空 ${store.assignedCount.value} 艘船的分配？`"
+    confirm-text="确认清空"
+    @confirm="doClearAll"
+    @cancel="confirming = false"
+  />
+
+  <div v-if="shareImage" class="share-modal" @click.self="shareImage = ''">
+    <div class="share-modal-box">
+      <img :src="shareImage" alt="锁船分享图片" />
+      <div class="share-modal-actions">
+        <a class="btn" :href="shareImage" :download="shareFileName">下载 PNG</a>
+        <button class="btn" @click="shareImage = ''">关闭</button>
+      </div>
+    </div>
+  </div>
 </template>

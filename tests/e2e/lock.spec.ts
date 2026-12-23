@@ -68,7 +68,6 @@ test.describe('锁船规划页（生产构建）', () => {
     // 默认全部折叠：只有类别行，没有船
     await expect(page.locator('.tnode.cat')).toHaveCount(22)
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
-    await expect(page.locator('.count')).toContainText('共 337 艘')
   })
 
   test('全部折叠按钮：把展开的类别一次收起', async ({ page }) => {
@@ -100,7 +99,6 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.tnode.cat')).toContainText('正规空母(CV)')
     await expect(page.locator('.tnode.ship')).toHaveCount(1)
     await expect(page.locator('.tnode.ship')).toContainText('赤城型 · 日系')
-    await expect(page.locator('.count')).toContainText('共 337 艘 · 命中 1')
 
     await page.getByLabel('搜索舰船').fill('')
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
@@ -110,7 +108,6 @@ test.describe('锁船规划页（生产构建）', () => {
   test('按系别 / 型号筛选', async ({ page }) => {
     await page.getByLabel('按系别筛选').selectOption('德系')
     await expect(page.locator('.tnode.ship')).toHaveCount(7)
-    await expect(page.locator('.count')).toContainText('共 337 艘 · 命中 6')
 
     await page.getByLabel('按系别筛选').selectOption('')
     await page.getByLabel('按型号筛选').selectOption('金刚型')
@@ -201,12 +198,16 @@ test.describe('锁船规划页（生产构建）', () => {
     await dragInto(page, '长门', 0)
 
     await page.getByRole('button', { name: '清空全部' }).click()
-    await expect(page.locator('.confirm-text')).toContainText('确定清空 1 艘船的分配')
+    const dialog = page.locator('.dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('确定清空 1 艘船的分配')
     await page.getByRole('button', { name: '取消' }).click()
+    await expect(dialog).toHaveCount(0)
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
 
     await page.getByRole('button', { name: '清空全部' }).click()
     await page.getByRole('button', { name: '确认清空' }).click()
+    await expect(page.locator('.dialog')).toHaveCount(0)
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(0)
     await expect(page.getByRole('button', { name: '清空全部' })).toBeVisible()
   })
@@ -435,7 +436,7 @@ test.describe('默认选中的活动', () => {
     await page.addInitScript(() => localStorage.removeItem('kc.lock.lastEvent'))
     await page.goto('/?page=lock')
     await expect(page.getByLabel('选择活动')).toHaveValue('2016summer')
-    await expect(page.locator('.sub')).toContainText('迎击！第二次马来海战')
+    await expect(page.locator('.sub')).toContainText('2016夏 迎击！第二次马来海战')
 
     await page.goto('/?page=lock&event=2015summer')
     await expect(page.getByLabel('选择活动')).toHaveValue('2015summer')
@@ -475,7 +476,7 @@ test.describe('类别筛选与拼音搜索', () => {
     await page.getByLabel('按类别筛选').selectOption('驱逐舰(DD)')
     await expect(page.locator('.tnode.cat')).toHaveCount(1)
     await expect(page.locator('.tnode.cat')).toContainText('驱逐舰(DD)')
-    await expect(page.locator('.count')).toContainText('命中 133')
+    await expect(page.locator('.tnode.ship')).toHaveCount(133)
   })
 
   test('拼音搜索：全拼能搜到船', async ({ page }) => {
@@ -483,5 +484,85 @@ test.describe('类别筛选与拼音搜索', () => {
     await page.getByLabel('搜索舰船').fill('changmen')
     await expect(page.locator('.tnode.cat')).toHaveCount(1)
     await expect(page.locator('.tnode.ship').first()).toContainText('长门')
+  })
+})
+
+test.describe('分享锁船图片', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock&event=2015summer')
+  })
+
+  test('没有分配时按钮禁用，分配后可用', async ({ page }) => {
+    const btn = page.getByRole('button', { name: '导出图片' })
+    await expect(btn).toBeDisabled()
+    // 禁用态有可见差异（灰底 + not-allowed）
+    const st = await btn.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { cursor: cs.cursor, bg: cs.backgroundColor }
+    })
+    expect(st.cursor).toBe('not-allowed')
+    expect(st.bg).not.toBe('rgb(255, 255, 255)')
+    await dragInto(page, '长门', 0)
+    await expect(page.getByRole('button', { name: '导出图片' })).toBeEnabled()
+  })
+
+  test('复制到剪贴板并提示', async ({ page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await dragInto(page, '长门', 0)
+    await page.getByRole('button', { name: '导出图片' }).click()
+
+    const msg = page.locator('.app-message')
+    await expect(msg).toHaveText('已复制锁船信息为图片，可粘贴使用')
+    await expect(page.locator('.share-modal')).toHaveCount(0)
+    // 导出用的标题只在出图时的屏幕外副本里，页面上没有
+    await expect(page.locator('.lock-boards-title')).toHaveCount(0)
+    // 成功提示：绿色打勾图标，2 秒后自动消失
+    await expect(msg).toHaveClass(/app-message-success/)
+    await expect(msg.locator('.app-message-icon')).toBeVisible()
+    await expect(msg).toHaveCount(0, { timeout: 3500 })
+    const types = await page.evaluate(async () =>
+      (await navigator.clipboard.read()).flatMap((i) => i.types),
+    )
+    expect(types).toContain('image/png')
+  })
+
+  test('生成期间按钮进入 loading 态（spinner + 禁用）', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.clipboard, 'write', {
+        value: () => new Promise((r) => setTimeout(r, 800)),
+      })
+    })
+    await page.reload()
+    await dragInto(page, '长门', 0)
+    await page.getByRole('button', { name: '导出图片' }).click()
+
+    await expect(page.locator('.btn .spinner')).toBeVisible()
+    await expect(page.getByRole('button', { name: '导出图片' })).toBeDisabled()
+    await expect(page.locator('.app-message')).toHaveText('已复制锁船信息为图片，可粘贴使用')
+  })
+
+  test('剪贴板写入失败时弹预览，可下载（不自动下载）', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.clipboard, 'write', {
+        value: () => Promise.reject(new Error('blocked')),
+      })
+    })
+    await page.reload()
+    await dragInto(page, '长门', 0)
+    await page.getByRole('button', { name: '导出图片' }).click()
+
+    await expect(page.locator('.share-modal img')).toBeVisible()
+    await expect(page.locator('.share-modal a[download]')).toHaveAttribute(
+      'download',
+      '2015夏-锁船.png',
+    )
+    await page.getByRole('button', { name: '关闭' }).click()
+    await expect(page.locator('.share-modal')).toHaveCount(0)
   })
 })

@@ -78,7 +78,6 @@ h1 {
   position: sticky;
   top: 0;
   background: #fff;
-  border-bottom: 1px solid var(--bd);
   padding: 10px 20px;
   display: flex;
   gap: 8px;
@@ -115,11 +114,6 @@ input[type='search'] {
 .seg button.on {
   background: var(--ac);
   color: #fff;
-}
-.count {
-  color: var(--mut);
-  font-size: 12px;
-  margin-left: auto;
 }
 main {
   padding: 16px 20px 60px;
@@ -256,6 +250,10 @@ main {
   color: #454d59;
 }
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 1px solid var(--bd);
   background: #fff;
   border-radius: 6px;
@@ -268,13 +266,17 @@ main {
   border-color: var(--warn);
   color: var(--warn);
 }
-.confirm-text {
-  font-size: 13px;
-  color: var(--warn);
-}
 .btn:hover {
   border-color: var(--ac);
   color: var(--ac);
+}
+.btn:disabled,
+.btn:disabled:hover {
+  border-color: var(--bd);
+  color: var(--mut);
+  background: var(--bg);
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 .muted {
   color: var(--mut);
@@ -485,10 +487,23 @@ main {
   max-height: 50vh;
   overflow: auto;
 }
-.bar-cats {
+.count {
+  color: var(--mut);
+  font-size: 12px;
+  margin-left: auto;
+}
+.bar-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.cat-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 20px;
+  background: #fff;
 }
 .bar-cat {
   font-size: 12px;
@@ -635,4 +650,145 @@ main {
     position: static;
     max-height: none;
   }
+}
+
+.share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 55%);
+}
+.share-modal-box {
+  max-width: min(100%, 720px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+}
+.share-modal-box img {
+  max-width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+  border: 1px solid var(--bd);
+}
+.share-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.app-message {
+  --msg-color: var(--ac);
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 300;
+  transform: translate(-50%, 0);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.app-message-success {
+  --msg-color: #1a7f37;
+}
+.app-message-error {
+  --msg-color: var(--warn);
+}
+.app-message-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+.app-message-disc {
+  fill: var(--msg-color);
+}
+.app-message-glyph {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.msg-enter-active,
+.msg-leave-active {
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+.msg-enter-from,
+.msg-leave-to {
+  transform: translate(-50%, -120%);
+  opacity: 0;
+}
+
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+}
+.dialog {
+  width: min(100%, 360px);
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+}
+.dialog-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.dialog-body {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.lock-boards-title {
+  font-size: 13px;
+  color: var(--mut);
+  margin-bottom: 8px;
+}
+/* 导出图片时在屏幕外拼的副本：留白 + 白底 */
+.share-shot {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  padding: 16px;
+  background: #fff;
 }
