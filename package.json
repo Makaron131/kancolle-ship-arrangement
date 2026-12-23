@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "舰娘百科「舰娘类别」三层分类数据的提取结果与手工验证页",
+  "description": "舰队 Collection 活动锁船编排：贴条规则、关卡推荐编成与拖拽锁船",
   "scripts": {
     "build": "vue-tsc --noEmit && vite build",
     "build:single": "pnpm build && node scripts/inline.mjs",
