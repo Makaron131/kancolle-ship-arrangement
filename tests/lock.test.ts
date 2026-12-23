@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { boxOfUnit, compositeUnits, sanitize, totalAssigned } from '../src/lib/lock'
-import { buildUnits, defaultFormOfUnit, groupUnitsByCategory } from '../src/lib/units'
+import {
+  buildUnits,
+  countUnitsByCategory,
+  defaultFormOfUnit,
+  groupUnitsByCategory,
+} from '../src/lib/units'
 import { shipData } from '../src/generated/shipData'
 
 const validCards = new Set(['赤城', '长门', '俾斯麦'])
@@ -116,5 +121,25 @@ describe('groupUnitsByCategory', () => {
     expect(groupUnitsByCategory([], byKey, categoryOf, order)).toEqual([
       { category: '', items: [] },
     ])
+  })
+})
+
+describe('countUnitsByCategory', () => {
+  const units = buildUnits(shipData.cards)
+  const byKey = new Map(units.map((u) => [u.key, u]))
+  const categoryOf = (k: string) => defaultFormOfUnit(byKey.get(k)!)?.category
+  const order = shipData.categories.map((c) => c.name)
+
+  it('按类别顺序统计，只返回有数据的类别', () => {
+    const rows = countUnitsByCategory(['岛风', '长门', '陆奥', '赤城'], byKey && categoryOf, order)
+    expect(rows).toEqual([
+      { category: '战舰(BB)', count: 2 },
+      { category: '正规空母(CV)', count: 1 },
+      { category: '驱逐舰(DD)', count: 1 },
+    ])
+  })
+
+  it('空数组返回空', () => {
+    expect(countUnitsByCategory([], categoryOf, order)).toEqual([])
   })
 })

@@ -88,3 +88,23 @@ export function groupUnitsByCategory(
     }))
     .sort((a, b) => orderOf(a.category) - orderOf(b.category))
 }
+
+/** 统计一批 unit 的类别计数：按类别顺序，只返回有数据的类别 */
+export function countUnitsByCategory(
+  keys: string[],
+  categoryOf: (unitKey: string) => string | undefined,
+  categoryOrder: string[],
+): { category: string; count: number }[] {
+  const n = new Map<string, number>()
+  for (const k of keys) {
+    const cat = categoryOf(k) ?? '其他'
+    n.set(cat, (n.get(cat) ?? 0) + 1)
+  }
+  const orderOf = (cat: string) => {
+    const i = categoryOrder.indexOf(cat)
+    return i < 0 ? categoryOrder.length : i
+  }
+  return [...n.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => orderOf(a.category) - orderOf(b.category))
+}

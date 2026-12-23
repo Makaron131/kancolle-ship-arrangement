@@ -10,7 +10,7 @@ import { findEvent, lockEvents, type LockEvent } from '../data/events'
 import { useLockStore } from '../composables/useLockStore'
 import { debounce } from '../lib/filter'
 import { boxOfUnit, compositeUnits } from '../lib/lock'
-import { buildUnits } from '../lib/units'
+import { buildUnits, countUnitsByCategory } from '../lib/units'
 import { boxesOf, excludesOf, freesOf, mapRowsOf } from '../lib/eventView'
 import { buildShipTree } from '../lib/shipTree'
 
@@ -121,6 +121,21 @@ function onDropCard(boxId: string, unit: string) {
 
 watch([built, allExpanded], () => nextTick(tunePartialRow), { flush: 'post' })
 
+/** 锁船区里已分配的各类船汇总（按当前形态的类别） */
+const catCounts = computed(() => {
+  const keys = Object.values(state).flat()
+  return countUnitsByCategory(
+    keys,
+    (u) => {
+      const unit = unitBy.get(u)
+      const formId = store.defaultForm(u)
+      return (unit?.forms.find((f) => f.id === formId) ?? unit?.forms[unit.forms.length - 1])
+        ?.category
+    },
+    shipData.categories.map((c) => c.name),
+  )
+})
+
 const composites = computed(() =>
   excludesOf(event.value).map((c) => ({
     ...c,
@@ -215,7 +230,14 @@ onUnmounted(() => {
     <button class="btn" @click="showMaps = !showMaps">
       {{ showMaps ? '收起关卡一览' : '关卡一览' }}
     </button>
-    <span class="count">列表 {{ built.matched }} / {{ cards.length }} 艘</span>
+    <span v-if="catCounts.length" class="bar-cats">
+      <span v-for="c in catCounts" :key="c.category" class="bar-cat"
+        >{{ c.category }} {{ c.count }}</span
+      >
+    </span>
+    <span class="count">
+      共 {{ cards.length }} 艘<template v-if="filtering"> · 命中 {{ built.matched }}</template>
+    </span>
     <template v-if="!confirming">
       <button class="btn" @click="confirming = true">清空全部</button>
     </template>

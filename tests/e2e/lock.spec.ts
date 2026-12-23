@@ -58,7 +58,7 @@ test.describe('锁船规划页（生产构建）', () => {
     // 默认全部折叠：只有类别行，没有船
     await expect(page.locator('.tnode.cat')).toHaveCount(22)
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
-    await expect(page.locator('.count')).toContainText('列表 337 / 337 艘')
+    await expect(page.locator('.count')).toContainText('共 337 艘')
   })
 
   test('全部展开 / 全部收起（面板内切换按钮）', async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe('锁船规划页（生产构建）', () => {
     await expect(page.locator('.tnode.cat')).toContainText('正规空母(CV)')
     await expect(page.locator('.tnode.ship')).toHaveCount(1)
     await expect(page.locator('.tnode.ship')).toContainText('赤城型 · 日系')
-    await expect(page.locator('.count')).toContainText('列表 1 / 337 艘')
+    await expect(page.locator('.count')).toContainText('共 337 艘 · 命中 1')
 
     await page.getByLabel('搜索舰船').fill('')
     await expect(page.locator('.tnode.ship')).toHaveCount(0)
@@ -101,7 +101,7 @@ test.describe('锁船规划页（生产构建）', () => {
   test('按系别 / 型号筛选', async ({ page }) => {
     await page.getByLabel('按系别筛选').selectOption('德系')
     await expect(page.locator('.tnode.ship')).toHaveCount(7)
-    await expect(page.locator('.count')).toContainText('列表 6 / 337 艘')
+    await expect(page.locator('.count')).toContainText('共 337 艘 · 命中 6')
 
     await page.getByLabel('按系别筛选').selectOption('')
     await page.getByLabel('按型号筛选').selectOption('金刚型')
@@ -395,6 +395,28 @@ test.describe('贴条框内按舰种分组', () => {
       '战舰(BB)1',
       '正规空母(CV)1',
       '驱逐舰(DD)1',
+    ])
+  })
+})
+
+test.describe('工具栏的船类汇总', () => {
+  test('锁船区有船后显示各类数量', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('__cleared')) {
+        localStorage.clear()
+        sessionStorage.setItem('__cleared', '1')
+      }
+    })
+    await page.goto('/?page=lock')
+    await expect(page.locator('.bar-cat')).toHaveCount(0)
+
+    await dragInto(page, '长门', 0)
+    await dragInto(page, '赤城', 0)
+    await dragInto(page, '岛风', 0)
+    await expect(page.locator('.bar-cat')).toHaveText([
+      '战舰(BB) 1',
+      '正规空母(CV) 1',
+      '驱逐舰(DD) 1',
     ])
   })
 })
