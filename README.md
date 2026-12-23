@@ -1,6 +1,6 @@
 # 舰队锁船编排
 
-为 [舰娘百科](https://zh.kcwiki.cn/wiki/%E8%88%B0%E5%A8%98%E7%B1%BB%E5%88%AB) 的舰队 Collection 活动做的**锁船编排**工具：把每个活动的贴条规则、关卡名、推荐编成、带路、反潜、联合舰队类型整理成数据，页面里拖船进贴条框、自动去重、存本地。
+舰队 Collection 活动的**锁船编排**工具：把每个活动的贴条规则、关卡名、推荐编成、带路、反潜、联合舰队类型整理成数据，页面里拖船进贴条框、自动去重、存本地。
 
 数据规模：22 类别 · 140 型号 · 337 张卡 · 877 个形态 · 874 张 160×40 头像（`巡洋战舰(BC)` 已按玩家口径并入 `战舰(BB)`）。
 
@@ -23,11 +23,11 @@
 
 ### localStorage
 
-| 键 | 内容 |
-| --- | --- |
-| `kc.lock.<eventId>.v4` | 该活动的分配：`{ 贴条id: [unit key, …] }` |
-| `kc.formPref.v1` | 形态偏好 `{ unit key: 形态 id }`，跨活动共用 |
-| `kc.lock.lastEvent` | 上次选的活动 id |
+| 键                     | 内容                                         |
+| ---------------------- | -------------------------------------------- |
+| `kc.lock.<eventId>.v4` | 该活动的分配：`{ 贴条id: [unit key, …] }`    |
+| `kc.formPref.v1`       | 形态偏好 `{ unit key: 形态 id }`，跨活动共用 |
+| `kc.lock.lastEvent`    | 上次选的活动 id                              |
 
 读到失效记录（unit / 形态不存在）会丢弃并在页头提示「已忽略 N 条」。
 
@@ -46,26 +46,28 @@
 
 ```ts
 interface LockEvent {
-  id: string          // 也是 localStorage 命名空间：kc.lock.<id>.v4
-  time?: string       // '2016夏'
-  name: string        // '迎击！第二次马来海战'
+  id: string // 也是 localStorage 命名空间：kc.lock.<id>.v4
+  time?: string // '2016夏'
+  name: string // '迎击！第二次马来海战'
   start?: string
   end?: string
   maps: EventMap[]
 }
 
 interface EventMap {
-  id: string; label: string   // 'E-1' / 'E1'
-  name?: string               // 关卡名：海域译名 · 作战名，合成一条
-  difficulty?: number         // 星级数（wiki 的大星星按 10 星算）
-  combined?: boolean          // 是否联合舰队
-  fleet?: string              // 推荐编成文字
-  fleetNote?: string          // 配装要点 / 削甲 / 运输等补充
-  route?: string              // 带路 / 路线
-  asw?: boolean; aswNote?: string
+  id: string
+  label: string // 'E-1' / 'E1'
+  name?: string // 关卡名：海域译名 · 作战名，合成一条
+  difficulty?: number // 星级数（wiki 的大星星按 10 星算）
+  combined?: boolean // 是否联合舰队
+  fleet?: string // 推荐编成文字
+  fleetNote?: string // 配装要点 / 削甲 / 运输等补充
+  route?: string // 带路 / 路线
+  asw?: boolean
+  aswNote?: string
   lock:
-    | { kind: 'lock'; tag: string }      // 贴条（tag 直接用贴条名）
-    | { kind: 'free' }                   // 不锁船，全员可用
+    | { kind: 'lock'; tag: string } // 贴条（tag 直接用贴条名）
+    | { kind: 'free' } // 不锁船，全员可用
     | { kind: 'exclude'; tags: string[] } // 不锁船，但禁用这些贴条
 }
 ```
@@ -83,15 +85,30 @@ interface EventMap {
   "source": { "page": "…", "nav": "…", "generatedAt": "2026-12-21 10:20:00" },
   "stats": { "categories": 22, "classes": 140, "forms": 877, "cards": 337 },
   "categories": [
-    { "name": "正规空母(CV)", "code": "CV", "anchor": "正规空母(CV)",
-      "classes": [{ "name": "赤城型", "series": "日系" }] },
+    {
+      "name": "正规空母(CV)",
+      "code": "CV",
+      "anchor": "正规空母(CV)",
+      "classes": [{ "name": "赤城型", "series": "日系" }],
+    },
   ],
   "cards": [
-    { "card": "赤城", "forms": [
-      { "id": "006a", "no": "006", "name": "赤城改", "category": "正规空母(CV)",
-        "series": "日系", "class": "赤城型", "wikiPage": "赤城",
-        "banner": "KanMusu006aHDBanner.png", "img": "img/006a.png" },
-    ] },
+    {
+      "card": "赤城",
+      "forms": [
+        {
+          "id": "006a",
+          "no": "006",
+          "name": "赤城改",
+          "category": "正规空母(CV)",
+          "series": "日系",
+          "class": "赤城型",
+          "wikiPage": "赤城",
+          "banner": "KanMusu006aHDBanner.png",
+          "img": "img/006a.png",
+        },
+      ],
+    },
   ],
 }
 ```
