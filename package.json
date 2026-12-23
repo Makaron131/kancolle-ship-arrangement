@@ -18,6 +18,7 @@
     "verify": "python3 scripts/build.py --offline --no-images --check && pnpm lint && vue-tsc --noEmit && pnpm test && pnpm build && playwright test"
   },
   "dependencies": {
+    "html-to-image": "^2.3.3",
     "vue": "^3.5.48"
   },
   "devDependencies": {
