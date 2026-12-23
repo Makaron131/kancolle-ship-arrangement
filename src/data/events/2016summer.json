@@ -1,0 +1,58 @@
+{
+  "id": "2016summer",
+  "time": "2016夏",
+  "name": "迎击！第二次马来海战",
+  "start": "2016-08-12",
+  "end": "2016-08-31",
+  "maps": [
+    {
+      "id": "E-1",
+      "label": "E1",
+      "name": "西南海域 布坦洋面 · 布坦洋面哨戒战",
+      "difficulty": 6,
+      "combined": false,
+      "fleet": "3CL + 2DD + 1CVL（高速舰队；CL 可换 CLT 路线不变，CVL 或 CL 换 BB 多打一战）",
+      "route": "路线 B-D-F-G-I（boss I）",
+      "fleetNote": "反潜战：夜战对潜艇无效；多带能参与开幕反潜的舰娘；保留 鬼怒/由良/吹雪/白雪/初雪 给 E3 带路",
+      "asw": true,
+      "aswNote": "Boss 为潜水司令母舰（反潜战）",
+      "lock": { "kind": "lock", "tag": "贴条①" }
+    },
+    {
+      "id": "E-2",
+      "label": "E2",
+      "name": "南西海域 兴楼洋面 · 第二次兴楼洋面海战",
+      "difficulty": 7,
+      "combined": false,
+      "fleet": "①2CL + 4DD（水雷战队）②1AV + 1CAV + 1CL + 3DD（水母航巡）③1AV + 1CL + 4DD（折中）",
+      "route": "路线 F-G-H-I-J-M（F 反潜、G 水雷战队、H 空袭、I 轻母+重巡、J 运输点、M boss）",
+      "fleetNote": "运输：12 桶 + 大发；索敌 33 式 18.67；陆航 2 舰战 2 陆攻集中 I 点；建议道中支援；参加 E2 的舰娘不能参与 E3 甲乙",
+      "asw": false,
+      "lock": { "kind": "lock", "tag": "贴条②" }
+    },
+    {
+      "id": "E-3",
+      "label": "E3",
+      "name": "西南海域 马来洋面 · 第二次马来洋面海战",
+      "difficulty": 9,
+      "combined": true,
+      "fleet": "水打：一队 金刚 + 榛名 + 铃谷 + 熊野 + 1CV + 1CA（或 2CVL）／ 二队 鬼怒 + 吹雪 + 白雪 + 2DD + 1CA",
+      "route": "路线 B-C-G-H-J（boss J）；C→G 需两队各带路 ≥3 且共 ≥7 艘",
+      "fleetNote": "带路船池：铃谷/熊野/鸟海/最上/三隈/鬼怒/由良/吹雪/白雪/初雪/金刚/榛名；出门制空 200+；削甲：航空点 A、D 各 S 胜且基地航空队未受损；陆攻集中 boss 点；对地装（三式弹/火箭弹/大发/战车/内火艇）",
+      "asw": false,
+      "lock": { "kind": "lock", "tag": "贴条③" }
+    },
+    {
+      "id": "E-4",
+      "label": "E4",
+      "name": "西南海域 马六甲海峡 · 马六甲海峡夜战",
+      "difficulty": 12,
+      "combined": true,
+      "fleet": "机动：一队 2低速BB + 4CV ／ 二队 1CL + 3DD + 1CA + 1CLT",
+      "route": "路线 B-D-F-I-J-K-L-M-Q（boss Q）",
+      "fleetNote": "制空 420；削甲：C/D/H/I 四点 S 胜；陆航集中 I 点；斩杀可带速吸洋上补给",
+      "asw": false,
+      "lock": { "kind": "free" }
+    }
+  ]
+}

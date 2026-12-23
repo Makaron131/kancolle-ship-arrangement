@@ -106,6 +106,24 @@ describe('2016 春（开设！基地航空队）', () => {
   })
 })
 
+describe('2016 夏（迎击！第二次马来海战）', () => {
+  const summer = findEvent('2016summer')
+
+  it('贴条框：贴条①②③ 各一段，E4 自由', () => {
+    const boxes = boxesOf(summer)
+    expect(boxes.map((b) => b.label)).toEqual(['贴条①', '贴条②', '贴条③'])
+    expect(boxes.map((b) => b.maps)).toEqual([['E1'], ['E2'], ['E3']])
+    expect(freesOf(summer).map((f) => f.label)).toEqual(['E4'])
+  })
+
+  it('联合舰队与反潜', () => {
+    const rows = mapRowsOf(summer)
+    expect(rows.map((r) => r.combinedText)).toEqual(['单舰队', '单舰队', '联合舰队', '联合舰队'])
+    expect(rows.map((r) => r.aswText)).toEqual(['是', '否', '否', '否'])
+    expect(rows.map((r) => r.difficulty)).toEqual(['☆x6', '☆x7', '☆x9', '☆x12'])
+  })
+})
+
 describe('mapRowsOf', () => {
   it('锁船文案', () => {
     expect(mapRowsOf(summer).map((r) => r.lockText)).toEqual([

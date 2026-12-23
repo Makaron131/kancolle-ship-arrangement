@@ -2,6 +2,7 @@
 import summer2015 from './events/2015summer.json'
 import winter2016 from './events/2016winter.json'
 import spring2016 from './events/2016spring.json'
+import summer2016 from './events/2016summer.json'
 
 export interface EventMap {
   /** 活动内唯一，如 'E-1' */
@@ -57,6 +58,7 @@ export const lockEvents: LockEvent[] = [
   autumn2015,
   winter2016 as LockEvent,
   spring2016 as LockEvent,
+  summer2016 as LockEvent,
 ]
 
 export function findEvent(id: string): LockEvent {

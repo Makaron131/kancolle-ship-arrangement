@@ -23,7 +23,7 @@ test.describe('锁船规划页（生产构建）', () => {
   test('生产构建里没有图鉴验证页签，page=catalog 也进不去', async ({ page }) => {
     await page.goto('/?page=catalog')
     await expect(page.locator('.tabs')).toHaveCount(0)
-    await expect(page.locator('.lock-box')).toHaveCount(4)
+    await expect(page.locator('.lock-box')).toHaveCount(3) // 默认最新活动 = 2016 夏
     await expect(page.locator('.card')).toHaveCount(0)
   })
 
@@ -35,7 +35,7 @@ test.describe('锁船规划页（生产构建）', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
   })
 
   test('四个贴条框 + 默认全部折叠', async ({ page }) => {
@@ -260,7 +260,7 @@ test.describe('锁船规划页（生产构建）', () => {
         }),
       )
     }, STORAGE_KEY)
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
 
     await expect(page.locator('.sub')).toContainText('已忽略 2 条失效记录')
     await expect(box(page, 0).locator('.lock-item')).toHaveCount(1)
@@ -276,7 +276,7 @@ test.describe('形态默认与记忆', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
 
     await dragInto(page, '长门', 0)
     await expect(box(page, 0).locator('.lock-form')).toHaveValue('341') // 长门改二
@@ -310,7 +310,7 @@ test.describe('形态偏好在活动之间共用', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
 
     await dragInto(page, '长门', 0)
     await box(page, 0).locator('.lock-form').selectOption('001') // 手动改成初始形态
@@ -329,7 +329,7 @@ test.describe('双形态船', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
     await page.getByLabel('搜索舰船').fill('千岁')
 
     // 「千岁」还会命中同型的千代田，一共 4 条 unit
@@ -383,7 +383,7 @@ test.describe('贴条框内按舰种分组', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
 
     await dragInto(page, '长门', 0)
     await expect(box(page, 0).locator('.lock-group-title')).toHaveCount(0)
@@ -407,7 +407,7 @@ test.describe('工具栏的船类汇总', () => {
         sessionStorage.setItem('__cleared', '1')
       }
     })
-    await page.goto('/?page=lock')
+    await page.goto('/?page=lock&event=2015summer')
     await expect(page.locator('.bar-cat')).toHaveCount(0)
 
     await dragInto(page, '长门', 0)
@@ -418,5 +418,25 @@ test.describe('工具栏的船类汇总', () => {
       '正规空母(CV) 1',
       '驱逐舰(DD) 1',
     ])
+  })
+})
+
+test.describe('默认选中的活动', () => {
+  test('无 querystring 且无上次选择时默认最新；有 event 参数按参数', async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem('kc.lock.lastEvent'))
+    await page.goto('/?page=lock')
+    await expect(page.getByLabel('选择活动')).toHaveValue('2016summer')
+    await expect(page.locator('.sub')).toContainText('迎击！第二次马来海战')
+
+    await page.goto('/?page=lock&event=2015summer')
+    await expect(page.getByLabel('选择活动')).toHaveValue('2015summer')
+    await expect(page.locator('.lock-box')).toHaveCount(4)
+  })
+
+  test('记住上次选择：之后无 querystring 时回到上次那个', async ({ page }) => {
+    await page.goto('/?page=lock')
+    await page.getByLabel('选择活动').selectOption('2016winter')
+    await page.goto('/?page=lock')
+    await expect(page.getByLabel('选择活动')).toHaveValue('2016winter')
   })
 })

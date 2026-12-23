@@ -20,11 +20,13 @@ const cards = shipData.cards
 const units = buildUnits(cards)
 const unitBy = new Map(units.map((u) => [u.key, u]))
 
+/** 选中顺序：querystring > 上次选择（localStorage） > 最新活动 */
 function initialEvent(): LockEvent {
   const fromUrl = new URLSearchParams(window.location.search).get('event')
   if (fromUrl) return findEvent(fromUrl)
   const saved = localStorage.getItem(LAST_EVENT_KEY)
-  return saved ? findEvent(saved) : lockEvents[0]
+  if (saved && lockEvents.some((e) => e.id === saved)) return findEvent(saved)
+  return lockEvents[lockEvents.length - 1]
 }
 
 const store = useLockStore(units, initialEvent())
